@@ -831,20 +831,6 @@ function show_wp_cart_options_page()
     ?>
 
 	<!-- 
-	WordPress UI Scripts for Tabbed Interface
-	This JavaScript initializes the jQuery UI tabs functionality for the admin interface
-	-->
-	<script type="text/javascript" charset="utf8">
-		jQuery.noConflict();
-		jQuery(function($) {
-			$(document).ready(function() {
-				// Initialize jQuery UI tabs for the admin options interface
-				$("#tabs").tabs();
-			});
-		});
-	</script>
-
-	<!-- 
 	Main Admin Interface with Tabbed Navigation
 	The interface is organized into several tabs for better user experience:
 	- Usage: Instructions and examples
@@ -1997,55 +1983,6 @@ function show_wp_cart_options_page()
 	</div>
 </div>', wpussc_admin_allowed_html());
 
-  /**
-   * JavaScript for Discount Code Management Interface
-   * This script handles the edit/cancel functionality for discount codes
-   */
-  echo '<script type="text/javascript">
-jQuery(document).ready(function($) {
-	// Handle click on edit discount button
-	$(".edit-discount").on("click", function() {
-		// Extract data attributes from the clicked edit button
-		var id = $(this).data("id");
-		var code = $(this).data("code");
-		var type = $(this).data("type");
-		var amount = $(this).data("amount");
-		var floorPrice = $(this).data("floor-price");
-		var expiryDate = $(this).data("expiry-date");
-		var usageLimit = $(this).data("usage-limit");
-		var usageCount = $(this).data("usage-count");
-		var status = $(this).data("status");
-		
-		// Populate the edit form with the data
-		$("#edit_discount_id").val(id);
-		$("#edit_code").val(code);
-		$("#edit_type").val(type);
-		$("#edit_amount").val(amount);
-		$("#edit_floor_price").val(floorPrice);
-		$("#edit_expiry_date").val(expiryDate);
-		$("#edit_usage_limit").val(usageLimit);
-		$("#edit_usage_count").val(usageCount);
-		$("#edit_status").val(status);
-		
-		// Show the edit form and scroll to it smoothly
-		$("#edit-discount-form").show();
-		$("html, body").animate({
-			scrollTop: $("#edit-discount-form").offset().top - 50
-		}, 500);
-	});
-	
-	// Handle click on Cancel button
-	$("#cancel-edit").on("click", function(e) {
-		e.preventDefault();
-		// Hide the edit form and scroll back to the discount list
-		$("#edit-discount-form").hide();
-		$("html, body").animate({
-			scrollTop: $("#list-discounts").offset().top - 50
-		}, 500);
-	});
-});
-</script>';
-
   echo "</div>";
   ?>
 
@@ -2902,7 +2839,10 @@ function wp_cart_options()
  */
 function wp_cart_options_page()
 {
-    add_options_page(
+    global $wpussc_options_page_hook;
+
+    // Kept to load the page script on this screen only.
+    $wpussc_options_page_hook = add_options_page(
         // Page title (shown in browser title bar and page heading)
         __(
             "Ultra Simple PayPal Shopping Cart",

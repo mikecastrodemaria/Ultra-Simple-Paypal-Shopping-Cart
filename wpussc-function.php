@@ -504,8 +504,15 @@ function wuspsc_cart_css()
  * 
  * @return void Registers and enqueues admin resources with WordPress
  */
-function wuspsc_admin_register_head_cart_css()
+function wuspsc_admin_register_head_cart_css($hook_suffix = '')
 {
+	global $wpussc_options_page_hook;
+
+	// Script of the settings page (tabs, discount code form), on that screen only.
+	if (!empty($wpussc_options_page_hook) && $hook_suffix === $wpussc_options_page_hook) {
+		wp_enqueue_script('wpussc-admin', WUSPSC_PLUGIN_URL . 'js/wpussc-admin.js', array('jquery', 'jquery-ui-tabs'), WUSPSC_VERSION, array('in_footer' => true));
+	}
+
 	// Register and enqueue main admin stylesheet
 	wp_register_style('wp_ultra_simple_shopping_cart_admin_style', WUSPSC_PLUGIN_URL . 'wp_ultra_simple_shopping_cart_admin_style.css', array('dashicons'), WUSPSC_VERSION);
 	wp_enqueue_style('wp_ultra_simple_shopping_cart_admin_style');

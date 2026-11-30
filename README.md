@@ -325,6 +325,7 @@ More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com
 - **Enhancement**: the plugin is now published by Ultra Prod SAS (author, support and website links)
 
 #### = V6.0.2 =
+- **Enhancement**: the settings page scripts (tabs, discount code form) are loaded from an enqueued file instead of inline script tags
 - **Enhancement**: the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 ## Upgrade Notice  
