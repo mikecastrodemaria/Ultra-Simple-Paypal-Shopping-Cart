@@ -5,7 +5,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.0.1
+Stable tag: 6.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -325,6 +325,8 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 = V6.0.1 =
 * Enhancement : the plugin is now published by Ultra Prod SAS (author, support and website links)
+
+= V6.0.2 =
 * Enhancement : the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 == External services ==
@@ -337,6 +339,9 @@ This plugin sends your customers to PayPal to pay, and talks to PayPal to confir
 PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.com/legalhub/useragreement-full), [privacy policy](https://www.paypal.com/legalhub/privacy-full).
 
 == Upgrade Notice ==
+
+= 6.0.2 =
+Maintenance release: the PayPal IPN debug log now uses the WordPress filesystem API. No change to payments.
 
 = 6.0.1 =
 Publisher details updated (Ultra Prod SAS). No functional change since 6.0.0.

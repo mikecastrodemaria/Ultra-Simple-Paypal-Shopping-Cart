@@ -6,7 +6,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2  
 Requires PHP: 7.2  
 Tested up to: 7.1  
-Stable tag: 6.0.1  
+Stable tag: 6.0.2  
 License: GPLv2 or later  
   
 A Paypal Shopping Cart solution, simple way to add products and carts everywhere you like to your WordPress. All that is required is placing a shortcode.  
@@ -323,6 +323,9 @@ More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com
 
 #### = V6.0.1 =
 - **Enhancement**: the plugin is now published by Ultra Prod SAS (author, support and website links)
+
+#### = V6.0.2 =
+- **Enhancement**: the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 ## Upgrade Notice  
   
