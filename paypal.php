@@ -73,6 +73,9 @@ function wpussc_register_pending_order($total, $currency, $discount_code = '')
  */
 class WPUSSC_PayPal_IPN
 {
+    /** Size above which the debug log is trimmed to its most recent half. */
+    const LOG_MAX_BYTES = 262144;
+
     /** @var string PayPal endpoint used to verify the notification. */
     private $paypal_url = 'https://ipnpb.paypal.com/cgi-bin/webscr';
 
@@ -106,19 +109,51 @@ class WPUSSC_PayPal_IPN
         if (!$this->log_enabled) {
             return;
         }
+        $filesystem = $this->filesystem();
+        if (!$filesystem) {
+            return;
+        }
         $uploads = wp_get_upload_dir();
         $dir = trailingslashit($uploads['basedir']) . 'wpussc-logs';
-        if (!is_dir($dir)) {
-            wp_mkdir_p($dir);
+        if (!$filesystem->is_dir($dir) && !wp_mkdir_p($dir)) {
+            return;
         }
-        if (!file_exists($dir . '/.htaccess')) {
-            file_put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n");
-            file_put_contents($dir . '/index.php', "<?php\n// Silence is golden.\n");
+        if (!$filesystem->exists($dir . '/.htaccess')) {
+            $filesystem->put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n", FS_CHMOD_FILE);
+            $filesystem->put_contents($dir . '/index.php', "<?php\n// Silence is golden.\n", FS_CHMOD_FILE);
         }
         // The file name is not guessable, for servers that ignore .htaccess files.
         $file = $dir . '/ipn-' . substr(hash_hmac('sha256', 'wpussc-ipn-log', wp_salt('auth')), 0, 20) . '.log';
         $line = sprintf("[%s] [%s] %s\n", current_time('mysql'), $success ? 'SUCCESS' : 'ERROR', $message);
-        file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
+
+        // WP_Filesystem cannot append: the log is read back and rewritten, so it is kept small.
+        $existing = $filesystem->exists($file) ? (string) $filesystem->get_contents($file) : '';
+        if (strlen($existing) > self::LOG_MAX_BYTES) {
+            // Keep the most recent half, cut on a line boundary.
+            $existing = substr($existing, -(int) (self::LOG_MAX_BYTES / 2));
+            $newline = strpos($existing, "\n");
+            $existing = $newline === false ? '' : substr($existing, $newline + 1);
+        }
+        $filesystem->put_contents($file, $existing . $line, FS_CHMOD_FILE);
+    }
+
+    /**
+     * Returns the WordPress filesystem, or null when it cannot write directly
+     * (FTP or SSH credentials required): the log is then skipped.
+     *
+     * @return WP_Filesystem_Base|null
+     */
+    private function filesystem()
+    {
+        global $wp_filesystem;
+
+        if (!function_exists('WP_Filesystem')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        if (!WP_Filesystem() || !is_object($wp_filesystem) || $wp_filesystem->method !== 'direct') {
+            return null;
+        }
+        return $wp_filesystem;
     }
 
     /**
