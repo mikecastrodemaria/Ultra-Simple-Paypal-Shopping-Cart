@@ -296,9 +296,9 @@ if (!empty($_POST)) {
             $checkout_url = get_option("cart_checkout_page_url");
             if (empty($checkout_url)) {
                 echo "<br ><strong>" .
-                    __(
+                    esc_html__(
                         "Shopping Cart Configuration Error! You must specify a value in the 'Checkout Page URL' field for the automatic redirection feature to work!",
-                        "WUSPSC"
+                        "wp-ultra-simple-paypal-shopping-cart"
                     ) .
                     "</strong><br >";
             } else {
@@ -1393,7 +1393,7 @@ function print_wp_cart_action($content)
                 esc_attr($pieces["1"]) .
                 '" >';
         } else {
-            echo _("Error: no price configured");
+            echo esc_html__("Error: no price configured", "wp-ultra-simple-paypal-shopping-cart");
         }
 
         /**
@@ -1600,7 +1600,7 @@ function print_wp_cart_button_for_product($name, $price, $shipping = 0)
             esc_attr($price) .
             '" >';
     } else {
-        echo _("Error: no price configured");
+        echo esc_html__("Error: no price configured", "wp-ultra-simple-paypal-shopping-cart");
     }
 
     /**

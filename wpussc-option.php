@@ -425,13 +425,13 @@ function show_wp_cart_options_page()
         update_option(
             "wpus_shopping_cart_empty_hide",
             sanitize_text_field($_POST["wpus_shopping_cart_empty_hide"]) != ""
-                ? 'checked="checked"'
+                ? 'checked'
                 : ""
         );
         update_option(
             "wpus_display_link_in_cart",
             sanitize_text_field($_POST["wpus_display_link_in_cart"]) != ""
-                ? 'checked="checked"'
+                ? 'checked'
                 : ""
         );
 
@@ -560,7 +560,7 @@ function show_wp_cart_options_page()
         // Display success message after saving
         echo '<div id="message" class="updated fade">';
         echo "<p><strong>" .
-            __("Options Updated!", "wp-ultra-simple-paypal-shopping-cart") .
+            esc_html__("Options Updated!", "wp-ultra-simple-paypal-shopping-cart") .
             "</strong></p></div>";
     }
 
@@ -636,7 +636,7 @@ function show_wp_cart_options_page()
     // Free shipping display setting
     $option_display_free_shipping = get_option("display_free_shipping");
     $displayFreeShipping = !empty($display_free_shipping)
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
 
     // Shipping per item setting
@@ -646,13 +646,13 @@ function show_wp_cart_options_page()
     $wpus_shopping_cart_shipping_per_items = !empty(
         $option_wpus_shopping_cart_shipping_per_items
     )
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
 
     // Custom button settings
     $use_custom_button = get_option("use_custom_button");
     $useCustomButton = get_option("use_custom_button")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
 
     // Button styling options
@@ -703,7 +703,7 @@ function show_wp_cart_options_page()
     $wpus_shopping_cart_auto_redirect_to_checkout_page = get_option(
         "wpus_shopping_cart_auto_redirect_to_checkout_page"
     )
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
 
     // Text strings for various cart elements
@@ -714,13 +714,13 @@ function show_wp_cart_options_page()
 
     // Product display options
     $display_product_name = get_option("display_product_name")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $display_product_inline = get_option("display_product_inline")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $display_quantity = get_option("display_quantity")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
 
     // Cart table header texts
@@ -737,33 +737,33 @@ function show_wp_cart_options_page()
     $wpus_shopping_cart_reset_after_redirection_to_return_page = get_option(
         "wpus_shopping_cart_reset_after_redirection_to_return_page"
     )
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $wpus_shopping_cart_collect_address = get_option(
         "wpus_shopping_cart_collect_address"
     )
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $wpus_shopping_cart_use_profile_shipping = get_option(
         "wpus_shopping_cart_use_profile_shipping"
     )
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $wp_cart_image_hide = get_option("wpus_shopping_cart_image_hide")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $wp_cart_empty_hide = get_option("wpus_shopping_cart_empty_hide")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $wpus_display_link_in_cart = get_option("wpus_display_link_in_cart")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
 
     // Thumbnail display settings
     $wpus_display_thumbnail_in_cart = get_option(
         "wpus_display_thumbnail_in_cart"
     )
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $wpus_thumbnail_in_cart_width = get_option("wpus_thumbnail_in_cart_width");
     $wpus_thumbnail_in_cart_height = get_option(
@@ -774,10 +774,10 @@ function show_wp_cart_options_page()
     $wpus_shopping_cart_items_in_cart_hide = get_option(
         "wpus_shopping_cart_items_in_cart_hide"
     )
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     $wp_use_aff_platform = get_option("wp_use_aff_platform")
-        ? 'checked="checked"'
+        ? 'checked'
         : "";
     ?>
 
@@ -807,27 +807,27 @@ function show_wp_cart_options_page()
 	<div id="tabs">
 		<ul>
 			<!-- Tab Navigation -->
-			<li><a href="#tabs-1"><?php _e(
+			<li><a href="#tabs-1"><?php esc_html_e(
        "Usage",
        "wp-ultra-simple-paypal-shopping-cart"
    ); ?></a></li>
-			<li><a href="#tabs-2"><?php _e(
+			<li><a href="#tabs-2"><?php esc_html_e(
        "Settings",
        "wp-ultra-simple-paypal-shopping-cart"
    ); ?></a></li>
-			<li><a href="#tabs-3"><?php _e(
+			<li><a href="#tabs-3"><?php esc_html_e(
        "Readme",
        "wp-ultra-simple-paypal-shopping-cart"
    ); ?></a></li>
-			<li><a href="#tabs-4"><?php _e(
+			<li><a href="#tabs-4"><?php esc_html_e(
        "Discount Code",
        "wp-ultra-simple-paypal-shopping-cart"
    ); ?></a></li>
-			<li><a href="#tabs-5"><?php _e(
+			<li><a href="#tabs-5"><?php esc_html_e(
        "Do you like WUSPSC ?",
        "wp-ultra-simple-paypal-shopping-cart"
    ); ?></span></a></li>
-			<li><a href="#tabs-6"><?php _e(
+			<li><a href="#tabs-6"><?php esc_html_e(
        "Support",
        "wp-ultra-simple-paypal-shopping-cart"
    ); ?></a></li>
@@ -840,15 +840,15 @@ function show_wp_cart_options_page()
 		<div id="tabs-1">
 			<h2>
 				<div id="icon-edit-pages" class="icon32"></div>
-				<?php _e(
+				<?php esc_html_e(
         "WP Ultra Simple Shopping Cart Usage",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?>
-				v <?php echo WUSPSC_VERSION; ?>
+				v <?php echo esc_html( WUSPSC_VERSION ); ?>
 			</h2>
 
 			<p>
-				<?php _e(
+				<?php esc_html_e(
         "For information, updates and detailed documentation, please visit:",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?>
@@ -856,27 +856,27 @@ function show_wp_cart_options_page()
 			</p>
 
 			<p>
-				<?php _e(
+				<?php esc_html_e(
         "For support, please contact us:",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?>
 				<a href="https://supersonique-studio.com/contact/">
-					<?php _e("Supersonique Studio Support", "wp-ultra-simple-paypal-shopping-cart"); ?>
+					<?php esc_html_e("Supersonique Studio Support", "wp-ultra-simple-paypal-shopping-cart"); ?>
 				</a>
 			</p>
 
 			<fieldset class="options">
 				<!-- Step 1: PayPal Account Setup -->
 				<h3>
-					<?php _e(
+					<?php echo wp_kses( __(
          '1. <a href="https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ" target="_blank">Create a PayPal account </a>(free for basic accounts)',
          "wp-ultra-simple-paypal-shopping-cart"
-     ); ?>
+     ), wpussc_allowed_html() ); ?>
 				</h3>
 
 				<!-- Step 2: Shortcode Examples and Usage -->
 				<h3>
-					<?php _e(
+					<?php esc_html_e(
          "2. Add the shopping cart functionality to your products by using the following shortcodes:",
          "wp-ultra-simple-paypal-shopping-cart"
      ); ?>
@@ -886,39 +886,39 @@ function show_wp_cart_options_page()
 					<!-- Basic Add to Cart Button -->
 					<li>
 						<h4>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='caret-forward' class=\"orange\"></ion-icon> Basic 'Add to Cart' button - simply add this shortcode to any post or page:",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?><br>
+       ), wpussc_allowed_html() ); ?><br>
 						</h4>
-						<strong>[wp_cart:<?php _e(
+						<strong>[wp_cart:<?php esc_html_e(
           "PRODUCT-NAME",
           "wp-ultra-simple-paypal-shopping-cart"
-      ); ?>:price:<?php _e(
+      ); ?>:price:<?php esc_html_e(
     "PRODUCT-PRICE",
     "wp-ultra-simple-paypal-shopping-cart"
 ); ?>:end]</strong><br>
-						<?php _e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
+						<?php esc_html_e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
 						<blockquote>
-							[wp_cart:<?php _e(
+							[wp_cart:<?php esc_html_e(
            "Test Product",
            "wp-ultra-simple-paypal-shopping-cart"
        ); ?>:price:15.00:end]
 						</blockquote>
 						<p>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='alert-circle' class='notice-icon'></ion-icon> This shortcode is now usable as a widget in the Gutenberg editor, with the name \"Simple add cart block\".",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?>
+       ), wpussc_allowed_html() ); ?>
 						</p>
 
-						<?php _e(
+						<?php esc_html_e(
           "To add the 'Add to Cart' button directly in your theme files, use this PHP function:",
           "wp-ultra-simple-paypal-shopping-cart"
       ); ?><br>
 						<code>&lt;?php echo print_wp_cart_button_for_product('PRODUCT-NAME', PRODUCT-PRICE); ?&gt;</code>
 
-						<?php _e(
+						<?php esc_html_e(
           "To display the number of items in the cart:",
           "wp-ultra-simple-paypal-shopping-cart"
       ); ?><br>
@@ -929,93 +929,93 @@ function show_wp_cart_options_page()
 					<!-- Dropdown Variation Control -->
 					<li>
 						<h4>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='caret-forward' class=\"orange\"></ion-icon> Dropdown variation control - adds a dropdown selection without changing the price:",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?><br>
+       ), wpussc_allowed_html() ); ?><br>
 						</h4>
-						<strong>[wp_cart:<?php _e(
+						<strong>[wp_cart:<?php esc_html_e(
           "PRODUCT-NAME",
           "wp-ultra-simple-paypal-shopping-cart"
-      ); ?>:price:<?php _e(
+      ); ?>:price:<?php esc_html_e(
     "PRODUCT-PRICE",
     "wp-ultra-simple-paypal-shopping-cart"
 ); ?>:var1[...]:end]</strong><br>
-						<?php _e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
+						<?php esc_html_e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
 						<blockquote>
-							[wp_cart:<?php _e(
+							[wp_cart:<?php esc_html_e(
            "Test Product",
            "wp-ultra-simple-paypal-shopping-cart"
        ); ?>:price:15:var1[Size|Small|Medium|Large]:end]
 						</blockquote>
 						<p>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='alert-circle' class='notice-icon'></ion-icon> This shortcode is now usable as a widget in the Gutenberg editor, with the name \"Simple variation add cart block\".",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?>
+       ), wpussc_allowed_html() ); ?>
 						</p>
 					</li>
 
 					<!-- Price Variations -->
 					<li>
 						<h4>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='caret-forward' class=\"orange\"></ion-icon> Price variations - allows customers to select different pricing options:",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?><br>
+       ), wpussc_allowed_html() ); ?><br>
 						</h4>
-						<strong>[wp_cart:<?php _e(
+						<strong>[wp_cart:<?php esc_html_e(
           "PRODUCT-NAME",
           "wp-ultra-simple-paypal-shopping-cart"
-      ); ?>:price:[<?php _e(
+      ); ?>:price:[<?php esc_html_e(
     "VARIATION-NAME",
     "wp-ultra-simple-paypal-shopping-cart"
-); ?>|<?php _e(
+); ?>|<?php esc_html_e(
     "VARIATION-LABEL1",
     "wp-ultra-simple-paypal-shopping-cart"
-); ?>,<?php _e(
+); ?>,<?php esc_html_e(
     "VARIATION-PRICE1",
     "wp-ultra-simple-paypal-shopping-cart"
-); ?>|<?php _e(
+); ?>|<?php esc_html_e(
     "VARIATION-LABEL2",
     "wp-ultra-simple-paypal-shopping-cart"
-); ?>,<?php _e(
+); ?>,<?php esc_html_e(
     "VARIATION-PRICE2",
     "wp-ultra-simple-paypal-shopping-cart"
 ); ?>]:end]</strong><br>
-						<?php _e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
+						<?php esc_html_e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
 						<blockquote>
-							[wp_cart:<?php _e(
+							[wp_cart:<?php esc_html_e(
            "Test Product",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?>:price:[<?php _e(
+       ); ?>:price:[<?php esc_html_e(
     "Size|Small,1.10|Medium,2.10|Large,3.10",
     "wp-ultra-simple-paypal-shopping-cart"
 ); ?>]:end]
 						</blockquote>
 						<p>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='alert-circle' class='notice-icon'></ion-icon>  This shortcode is now usable as a widget in the Gutenberg editor, with the name \"Price variation add cart block\".",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?>
+       ), wpussc_allowed_html() ); ?>
 						</p>
 					</li>
 
 					<!-- Price and Shipping Variations -->
 					<li>
 						<h4>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='caret-forward' class=\"orange\"></ion-icon> Price and shipping variations - for products with different shipping costs based on selection:",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?><br>
+       ), wpussc_allowed_html() ); ?><br>
 						</h4>
-						<strong>[wp_cart:<?php _e(
+						<strong>[wp_cart:<?php esc_html_e(
           "PRODUCT-NAME",
           "wp-ultra-simple-paypal-shopping-cart"
       ); ?>:price:[...]:shipping:[...]:end]</strong><br>
-						<?php _e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
+						<?php esc_html_e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
 						<blockquote>
-							[wp_cart:<?php _e(
+							[wp_cart:<?php esc_html_e(
            "Test Product",
            "wp-ultra-simple-paypal-shopping-cart"
        ); ?>:price:[Size|Small,1.10||Large,3.10]:shipping:3:end]
@@ -1025,13 +1025,13 @@ function show_wp_cart_options_page()
 					<!-- Variation Control with Shipping -->
 					<li>
 						<h4>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='caret-forward' class=\"orange\"></ion-icon> Variation control with shipping - adds a dropdown selection with a set shipping cost:",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?><br>
+       ), wpussc_allowed_html() ); ?><br>
 						</h4>
 						<strong>[wp_cart:...:shipping:...:var1[...]:end]</strong><br>
-						<?php _e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
+						<?php esc_html_e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
 						<blockquote>
 							[wp_cart:Test Product:price:15:shipping:2:var1[Size|Small|Medium|Large]:end]
 						</blockquote>
@@ -1040,13 +1040,13 @@ function show_wp_cart_options_page()
 					<!-- Multiple Variations -->
 					<li>
 						<h4>
-							<?php _e(
+							<?php echo wp_kses( __(
            "<ion-icon name='caret-forward' class=\"orange\"></ion-icon> Multiple variations - add unlimited dropdown options:",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?><br>
+       ), wpussc_allowed_html() ); ?><br>
 						</h4>
 						<strong>[wp_cart:...:var1[...]:var2[...]:end]</strong><br>
-						<?php _e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
+						<?php esc_html_e("Example:", "wp-ultra-simple-paypal-shopping-cart"); ?>
 						<blockquote>
 							[wp_cart:Test Product:price:15:shipping:2:var1[Size|Small|Medium|Large]:var2[Color|Red|Green]:end]
 						</blockquote>
@@ -1054,58 +1054,58 @@ function show_wp_cart_options_page()
 				</ul>
 
 				<!-- Step 3a: Adding Shopping Cart Display -->
-				<h3><?php _e(
+				<h3><?php esc_html_e(
         "3.a Adding the shopping cart to your site",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?></h4>
 					<blockquote>
-						<?php _e(
+						<?php esc_html_e(
           "To display the checkout on any post or page, simply add the shortcode:",
           "wp-ultra-simple-paypal-shopping-cart"
       ); ?>
 						<strong>[show_wp_shopping_cart]</strong><br>
-						<?php _e(
+						<?php esc_html_e(
           "Alternatively, use the sidebar widget to add the shopping cart to your sidebar.",
           "wp-ultra-simple-paypal-shopping-cart"
       ); ?>
 					</blockquote>
 					<p>
-						<?php _e(
+						<?php echo wp_kses( __(
           "<ion-icon name='alert-circle' class='notice-icon'></ion-icon> This shortcode is now usable as a widget in the Gutenberg editor, with the name \"Simple cart block\".",
           "wp-ultra-simple-paypal-shopping-cart"
-      ); ?>
+      ), wpussc_allowed_html() ); ?>
 					</p>
 
 					<!-- Step 3b: 3-Step Checkout Process -->
-					<h3><?php _e(
+					<h3><?php esc_html_e(
          "3.b Setting up a 3-step checkout process",
          "wp-ultra-simple-paypal-shopping-cart"
      ); ?></h4>
 						<blockquote>
 							<ol>
-								<li><?php _e(
+								<li><?php esc_html_e(
             "Create a page with this shortcode:",
             "wp-ultra-simple-paypal-shopping-cart"
         ); ?> [validate_wp_shopping_cart]</li>
 								<li>
-									<?php _e(
+									<?php esc_html_e(
              "Create a page with a contact form (Contact Form 7 is recommended):",
              "wp-ultra-simple-paypal-shopping-cart"
          ); ?>
 									<ol>
-										<li><?php _e(
+										<li><?php esc_html_e(
               "Edit your form settings",
               "wp-ultra-simple-paypal-shopping-cart"
           ); ?></li>
-										<li><?php _e(
+										<li><?php esc_html_e(
               "Navigate to the \"Additional Settings\" section",
               "wp-ultra-simple-paypal-shopping-cart"
           ); ?></li>
-										<li><?php _e(
+										<li><?php esc_html_e(
               "Add this code: on_sent_ok: \"location = 'http://example.com/mycart';\" (replace with your cart page URL)",
               "wp-ultra-simple-paypal-shopping-cart"
           ); ?></li>
-										<li><?php _e(
+										<li><?php esc_html_e(
               "Create your cart page with the shortcode:",
               "wp-ultra-simple-paypal-shopping-cart"
           ); ?> [show_wp_shopping_cart]</li>
@@ -1113,15 +1113,15 @@ function show_wp_cart_options_page()
 								</li>
 							</ol>
 							<p>
-								<?php _e(
+								<?php esc_html_e(
             "This setup allows you to collect customer information before proceeding to PayPal checkout.",
             "wp-ultra-simple-paypal-shopping-cart"
         ); ?><br>
-								<?php _e(
+								<?php esc_html_e(
             "Customers will be redirected to the cart with the PayPal button after successfully submitting the form.",
             "wp-ultra-simple-paypal-shopping-cart"
         ); ?><br>
-								<strong><?php _e(
+								<strong><?php esc_html_e(
             "Note: The [validate_wp_shopping_cart] shortcode is required on a separate page for the 3-step process to work.",
             "wp-ultra-simple-paypal-shopping-cart"
         ); ?></strong>
@@ -1129,7 +1129,7 @@ function show_wp_cart_options_page()
 						</blockquote>
 
 						<h3>
-							<?php _e(
+							<?php esc_html_e(
            "4. Need help with your store? We're here to assist!",
            "wp-ultra-simple-paypal-shopping-cart"
        ); ?>
@@ -1137,18 +1137,18 @@ function show_wp_cart_options_page()
 						<blockquote>
 							<em><strong>
 									<a title="Live Supersonique Studio Support" href="https://supersonique-studio.com/contact/" target="_blank">
-										<?php _e("Live Support", "wp-ultra-simple-paypal-shopping-cart"); ?>
+										<?php esc_html_e("Live Support", "wp-ultra-simple-paypal-shopping-cart"); ?>
 									</a>
 								</strong></em>
-							<?php _e("available for all your", "wp-ultra-simple-paypal-shopping-cart"); ?>
-							<em><strong>WordPress</strong></em> <?php _e(
+							<?php esc_html_e("available for all your", "wp-ultra-simple-paypal-shopping-cart"); ?>
+							<em><strong>WordPress</strong></em> <?php esc_html_e(
            "and",
            "wp-ultra-simple-paypal-shopping-cart"
-       ); ?> <strong><em>Prestashop</em></strong> <?php _e(
+       ); ?> <strong><em>Prestashop</em></strong> <?php esc_html_e(
      "needs!",
      "wp-ultra-simple-paypal-shopping-cart"
  ); ?><br>
-							<?php _e(
+							<?php esc_html_e(
            "Professional support provided by the Supersonique Studio team.",
            "wp-ultra-simple-paypal-shopping-cart"
        ); ?>
@@ -1176,13 +1176,13 @@ function show_wp_cart_options_page()
 		<div id="tabs-3">
 			<h2>
 				<div id="icon-edit-comments" class="icon32"></div>
-				<?php _e(
+				<?php esc_html_e(
         "WP Ultra Simple Shopping Cart Read ME",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?>
 			</h2>
 			<div class="content">
-				<?php echo $readme_html; ?>
+				<?php echo wp_kses( $readme_html, wpussc_allowed_html() ); ?>
 			</div>
 		</div>
 
@@ -1200,44 +1200,44 @@ function show_wp_cart_options_page()
    */
   echo '<div id="tabs-5">
 <h2><div id="icon-users" class="icon32"></div>' .
-      __(
+      esc_html__(
           "Like sell on major marketplaces ?",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
       '</h2>
 <div id="supersonique">
 <p>' .
-      __(
+      wp_kses( __(
           "Have a look on $eceurl if you like sell on major marketplaces worldwide. We offer fix prices, and a huge expertise to help you to put your products UP to market.",
           "wp-ultra-simple-paypal-shopping-cart"
-      ) .
+      ), wpussc_allowed_html() ) .
       '</p>
 <a href="https://supersonique-studio.com"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
+      esc_url( WUSPSC_PLUGIN_IMAGES_URL ) .
       'supersonique-H.png"></a>
 </div>
 
 <!-- Plugin Rating and Donation Request Section -->
 <h2><div id="icon-users" class="icon32"></div>' .
-      __("Do you like WUSPSC ?", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Do you like WUSPSC ?", "wp-ultra-simple-paypal-shopping-cart") .
       '</h2>
 <div id="helpme">
 <p><a href="http://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/" target="_blank">' .
-      __(
+      esc_html__(
           "Please, if you like WUSPSC, think to give it a good rating",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
       "</a>" .
-      __(
+      esc_html__(
           " and please consider to donate 1$ only or more if you can, &#8364; or &pound; to help me to give time for user&#8217;s support, add new features and upgrades.",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
       '
 	' .
-      __(
+      wp_kses( __(
           'After more than 100,000 downloads, <a href="https://www.supersonique-studio.com">only less that 30 users donate</a>.',
           "wp-ultra-simple-paypal-shopping-cart"
-      ) .
+      ), wpussc_allowed_html() ) .
       '
 	<!-- PayPal Donation Form -->
 	<div id="donate">
@@ -1245,9 +1245,9 @@ function show_wp_cart_options_page()
 		<input type="hidden" name="cmd" value="_s-xclick">
 		<input type="hidden" name="hosted_button_id" value="AXQNVXNYWUEZ4">
 		<input type="image" src="' .
-      WUSPSC_CART_URL .
+      esc_url( WUSPSC_CART_URL ) .
       "/images/btn_donateCC_LG-" .
-      $language .
+      esc_attr( $language ) .
       '.gif" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
 		<img alt="" border="0" src="https://www.paypalobjects.com/fr_FR/i/scr/pixel.gif" width="1" height="1">
 		</form>
@@ -1257,7 +1257,7 @@ function show_wp_cart_options_page()
 
 <!-- Alternative Support: Music Purchases -->
 <p>' .
-      __(
+      esc_html__(
           "Or if you like down-tempo / ambiant / electronic music, you can buy a few tracks from one of my CD on Amazon.",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1271,17 +1271,17 @@ function show_wp_cart_options_page()
 </ul>
 <!-- Album Cover Images -->
 <img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
+      esc_url( WUSPSC_PLUGIN_IMAGES_URL ) .
       '41dK4t7R6OL._SL500_SS110_.jpg"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
+      esc_url( WUSPSC_PLUGIN_IMAGES_URL ) .
       '41RTkTKGzRL._SL500_SS110_.jpg"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
+      esc_url( WUSPSC_PLUGIN_IMAGES_URL ) .
       '51oggSX6F0L._SL500_SS110_.jpg"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
+      esc_url( WUSPSC_PLUGIN_IMAGES_URL ) .
       '51xQJmJpwuL._SL500_SS110_.jpg">
 </p>
 <p>' .
-      __(
+      esc_html__(
           "Thanks a lot for your support !!!",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1294,10 +1294,10 @@ function show_wp_cart_options_page()
    */
   echo '<div id="tabs-4">
 <h2><div id="icon-edit-comments" class="icon32"></div>' .
-      __("Discount Codes", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Discount Codes", "wp-ultra-simple-paypal-shopping-cart") .
       '</h2>
 <p>' .
-      __(
+      esc_html__(
           "Create and manage discount codes for your customers.",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1331,7 +1331,7 @@ function show_wp_cart_options_page()
       );
 
       echo '<div class="updated"><p>' .
-          __(
+          esc_html__(
               "Discount settings saved successfully!",
               "wp-ultra-simple-paypal-shopping-cart"
           ) .
@@ -1363,14 +1363,14 @@ function show_wp_cart_options_page()
               )
           ) {
               echo '<div class="updated"><p>' .
-                  __(
+                  esc_html__(
                       "Discount code added successfully!",
                       "wp-ultra-simple-paypal-shopping-cart"
                   ) .
                   "</p></div>";
           } else {
               echo '<div class="error"><p>' .
-                  __(
+                  esc_html__(
                       "Error adding discount code. The code might already exist.",
                       "wp-ultra-simple-paypal-shopping-cart"
                   ) .
@@ -1378,7 +1378,7 @@ function show_wp_cart_options_page()
           }
       } else {
           echo '<div class="error"><p>' .
-              __(
+              esc_html__(
                   "Please fill in all required fields.",
                   "wp-ultra-simple-paypal-shopping-cart"
               ) .
@@ -1392,14 +1392,14 @@ function show_wp_cart_options_page()
       $id = intval($_POST["delete_discount"]);
       if (wpussc_delete_discount_code($id)) {
           echo '<div class="updated"><p>' .
-              __(
+              esc_html__(
                   "Discount code deleted successfully!",
                   "wp-ultra-simple-paypal-shopping-cart"
               ) .
               "</p></div>";
       } else {
           echo '<div class="error"><p>' .
-              __(
+              esc_html__(
                   "Error deleting discount code.",
                   "wp-ultra-simple-paypal-shopping-cart"
               ) .
@@ -1424,14 +1424,14 @@ function show_wp_cart_options_page()
 
       if (wpussc_update_discount_code($id, $data)) {
           echo '<div class="updated"><p>' .
-              __(
+              esc_html__(
                   "Discount code updated successfully!",
                   "wp-ultra-simple-paypal-shopping-cart"
               ) .
               "</p></div>";
       } else {
           echo '<div class="error"><p>' .
-              __(
+              esc_html__(
                   "Error updating discount code.",
                   "wp-ultra-simple-paypal-shopping-cart"
               ) .
@@ -1442,43 +1442,43 @@ function show_wp_cart_options_page()
   // Formulaire pour ajouter un nouveau code de réduction
   echo '<div class="postbox">
 	<h3 class="hndle"><span>' .
-      __("Add New Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Add New Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
       '</span></h3>
 	<div class="inside">
 		<form method="post" action="">
 			<table class="form-table">
 				<tr valign="top">
 					<th scope="row">' .
-      __("Code", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Code", "wp-ultra-simple-paypal-shopping-cart") .
       ' <span style="color:red">*</span></th>
 					<td><input type="text" name="code" value="" size="20" required></td>
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Type", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Type", "wp-ultra-simple-paypal-shopping-cart") .
       ' <span style="color:red">*</span></th>
 					<td>
 						<select name="type" required>
 							<option value="">' .
-      __("Select Type", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Select Type", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 							<option value="percentage">' .
-      __("Percentage Discount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Percentage Discount", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 							<option value="fixed">' .
-      __("Fixed Amount Discount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Fixed Amount Discount", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 						</select>
 					</td>
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Amount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Amount", "wp-ultra-simple-paypal-shopping-cart") .
       ' <span style="color:red">*</span></th>
 					<td>
 						<input type="number" name="amount" value="" size="10" min="0" step="1" required>
 						<p class="description">' .
-      __(
+      esc_html__(
           "For percentage type, enter a number between 1-100",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1487,12 +1487,12 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Minimum Purchase Amount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Minimum Purchase Amount", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="number" name="floor_price" min="0">
 						<p class="description">' .
-      __(
+      esc_html__(
           "Minimum cart total required to use this discount code.",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1501,23 +1501,23 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Expiry Date", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Expiry Date", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="date" name="expiry_date" value="">
 						<p class="description">' .
-      __("Leave blank for no expiry", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Leave blank for no expiry", "wp-ultra-simple-paypal-shopping-cart") .
       '</p>
 					</td>
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Usage Limit", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Usage Limit", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="number" name="usage_limit" value="" size="10" min="0">
 						<p class="description">' .
-      __(
+      esc_html__(
           "Leave blank for unlimited usage",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1526,7 +1526,7 @@ function show_wp_cart_options_page()
 				</tr>
 			</table>
 			<p><input type="submit" name="wpussc_add_discount" value="' .
-      __("Add Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Add Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
       '" class="button-primary" /></p>
 		</form>
 	</div>
@@ -1535,7 +1535,7 @@ function show_wp_cart_options_page()
   // Liste des codes de réduction existants
   echo '<div class="postbox" id="list-discounts">
 	<h3 class="hndle"><span>' .
-      __("Existing Discount Codes", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Existing Discount Codes", "wp-ultra-simple-paypal-shopping-cart") .
       '</span></h3>
 	<div class="inside">';
   $discount_codes = wpussc_get_all_discount_codes();
@@ -1544,28 +1544,28 @@ function show_wp_cart_options_page()
 		<thead>
 			<tr>
 				<th>' .
-          __("Code", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Code", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 				<th>' .
-          __("Type", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Type", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 				<th>' .
-          __("Amount", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Amount", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 				<th>' .
-          __("Min Purchase", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Min Purchase", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 				<th>' .
-          __("Expiry Date", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Expiry Date", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 				<th>' .
-          __("Usage", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Usage", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 				<th>' .
-          __("Status", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Status", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 				<th>' .
-          __("Actions", "wp-ultra-simple-paypal-shopping-cart") .
+          esc_html__("Actions", "wp-ultra-simple-paypal-shopping-cart") .
           '</th>
 			</tr>
 		</thead>
@@ -1657,7 +1657,7 @@ function show_wp_cart_options_page()
               '">
 					<span class="dashicons dashicons-edit" style="font-size:1.2em;vertical-align:middle;"></span>
 					' .
-              __("Edit", "wp-ultra-simple-paypal-shopping-cart") .
+              esc_html__("Edit", "wp-ultra-simple-paypal-shopping-cart") .
               '
 				</button>
 				<form method="post" action="" style="margin:0;display:inline;">
@@ -1678,7 +1678,7 @@ function show_wp_cart_options_page()
               '\')">
 						<span class="dashicons dashicons-trash" style="font-size:1.2em;vertical-align:middle;"></span>
 						' .
-              __("Delete", "wp-ultra-simple-paypal-shopping-cart") .
+              esc_html__("Delete", "wp-ultra-simple-paypal-shopping-cart") .
               '
 					</button>
 				</form>
@@ -1688,7 +1688,7 @@ function show_wp_cart_options_page()
       echo "</tbody></table>";
   } else {
       echo "<p>" .
-          __(
+          esc_html__(
               "No discount codes found.",
               "wp-ultra-simple-paypal-shopping-cart"
           ) .
@@ -1699,7 +1699,7 @@ function show_wp_cart_options_page()
   // Formulaire pour modifier un code de réduction (caché par défaut, affiché via JS)
   echo '<div class="postbox" id="edit-discount-form" style="display:none;">
 	<h3 class="hndle"><span>' .
-      __("Edit Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Edit Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
       '</span></h3>
 	<div class="inside">
 		<form method="post" action="" id="wpussc_edit_discount_form">
@@ -1707,36 +1707,36 @@ function show_wp_cart_options_page()
 			<table class="form-table">
 				<tr valign="top">
 					<th scope="row">' .
-      __("Code", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Code", "wp-ultra-simple-paypal-shopping-cart") .
       ' <span style="color:red">*</span></th>
 					<td><input type="text" name="code" id="edit_code" value="" size="20" required></td>
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Type", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Type", "wp-ultra-simple-paypal-shopping-cart") .
       ' <span style="color:red">*</span></th>
 					<td>
 						<select name="type" id="edit_type" required>
 							<option value="">' .
-      __("Select Type", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Select Type", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 							<option value="percentage">' .
-      __("Percentage Discount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Percentage Discount", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 							<option value="fixed">' .
-      __("Fixed Amount Discount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Fixed Amount Discount", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 						</select>
 					</td>
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Amount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Amount", "wp-ultra-simple-paypal-shopping-cart") .
       ' <span style="color:red">*</span></th>
 					<td>
 						<input type="number" name="amount" id="edit_amount" value="" size="10" min="0" step="1" required>
 						<p class="description">' .
-      __(
+      esc_html__(
           "For percentage type, enter a number between 1-100",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1745,12 +1745,12 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Minimum Purchase Amount", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Minimum Purchase Amount", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="number" name="floor_price" id="edit_floor_price" min="0">
 						<p class="description">' .
-      __(
+      esc_html__(
           "Minimum cart total required to use this discount code.",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1759,23 +1759,23 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Expiry Date", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Expiry Date", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="date" name="expiry_date" id="edit_expiry_date" value="">
 						<p class="description">' .
-      __("Leave blank for no expiry", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Leave blank for no expiry", "wp-ultra-simple-paypal-shopping-cart") .
       '</p>
 					</td>
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Usage Limit", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Usage Limit", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="number" name="usage_limit" id="edit_usage_limit" value="" size="10" min="0">
 						<p class="description">' .
-      __(
+      esc_html__(
           "Leave blank for unlimited usage",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1784,12 +1784,12 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Current Usage Count", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Current Usage Count", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="number" id="edit_usage_count" value="" size="10" min="0" disabled>
 						<p class="description">' .
-      __(
+      esc_html__(
           "This is the current number of times this code has been used",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1798,15 +1798,15 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Status", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Status", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<select name="status" id="edit_status">
 							<option value="active">' .
-      __("Active", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Active", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 							<option value="inactive">' .
-      __("Inactive", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Inactive", "wp-ultra-simple-paypal-shopping-cart") .
       '</option>
 						</select>
 					</td>
@@ -1814,10 +1814,10 @@ function show_wp_cart_options_page()
 			</table>
 			<p>
 				<input type="submit" name="wpussc_edit_discount" value="' .
-      __("Update Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Update Discount Code", "wp-ultra-simple-paypal-shopping-cart") .
       '" class="button-primary" />
 				<button type="button" id="cancel-edit" class="button">' .
-      __("Cancel", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Cancel", "wp-ultra-simple-paypal-shopping-cart") .
       '</button>
 			</p>
 		</form>
@@ -1827,21 +1827,21 @@ function show_wp_cart_options_page()
   // Options générales des codes de réduction
   echo '<div class="postbox">
 	<h3 class="hndle"><span>' .
-      __("Discount Code Settings", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Discount Code Settings", "wp-ultra-simple-paypal-shopping-cart") .
       '</span></h3>
 	<div class="inside">
 		<table class="form-table">
 			<form method="post" action="" id="wpussc_discount_settings_form">
 				<tr valign="top">
 					<th scope="row">' .
-      __("Enable Discount Codes", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Enable Discount Codes", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="checkbox" name="wpussc_discount_enabled" value="1" ' .
-      (get_option("wpussc_discount_enabled") ? 'checked="checked"' : "") .
+      esc_attr( (get_option("wpussc_discount_enabled") ? 'checked' : "") ) .
       '>
 						<span class="description">' .
-      __(
+      esc_html__(
           "Check to enable discount code functionality on the cart",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1850,14 +1850,14 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Discount Label", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Discount Label", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="text" name="wpussc_discount_label" value="' .
       esc_attr(get_option("wpussc_discount_label")) .
       '" size="40">
 						<p class="description">' .
-      __(
+      esc_html__(
           "The label that appears in the cart for the discount line",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1866,14 +1866,14 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Discount Code Field Label", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Discount Code Field Label", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="text" name="wpussc_discount_code_label" value="' .
       esc_attr(get_option("wpussc_discount_code_label")) .
       '" size="40">
 						<p class="description">' .
-      __(
+      esc_html__(
           "The label for the discount code input field",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1882,14 +1882,14 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Apply Button Text", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Apply Button Text", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="text" name="wpussc_discount_button_text" value="' .
       esc_attr(get_option("wpussc_discount_button_text")) .
       '" size="40">
 						<p class="description">' .
-      __(
+      esc_html__(
           "The text for the apply discount button",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1898,14 +1898,14 @@ function show_wp_cart_options_page()
 				</tr>
 				<tr valign="top">
 					<th scope="row">' .
-      __("Invalid Code Message", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Invalid Code Message", "wp-ultra-simple-paypal-shopping-cart") .
       '</th>
 					<td>
 						<input type="text" name="wpussc_discount_invalid_code_message" value="' .
       esc_attr(get_option("wpussc_discount_invalid_code_message")) .
       '" size="40">
 						<p class="description">' .
-      __(
+      esc_html__(
           "The message that appears when an invalid discount code is entered",
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
@@ -1915,7 +1915,7 @@ function show_wp_cart_options_page()
 				<tr valign="top">
 					<td colspan="2">
 						<input type="submit" name="wpussc_save_discount_settings" value="' .
-      __("Save Changes", "wp-ultra-simple-paypal-shopping-cart") .
+      esc_html__("Save Changes", "wp-ultra-simple-paypal-shopping-cart") .
       '" class="button-primary" />
 					</td>
 				</tr>
@@ -1981,52 +1981,52 @@ jQuery(document).ready(function($) {
 
 		<div id="tabs-6">
 			<h2>
-				<div id="icon-edit-comments" class="icon32"></div><?php _e(
+				<div id="icon-edit-comments" class="icon32"></div><?php esc_html_e(
         "WP Ultra Simple Shopping Cart Support",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?>
 			</h2>
 			<div class="content">
-				<h4><?php _e(
+				<h4><?php esc_html_e(
         "Do you need support or new features?",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?></h4>
-				<p><?php _e(
+				<p><?php esc_html_e(
         "Just ask on",
         "wp-ultra-simple-paypal-shopping-cart"
-    ); ?> <a target="_blank" href="https://supersonique-studio.com/contact/"><?php _e(
+    ); ?> <a target="_blank" href="https://supersonique-studio.com/contact/"><?php esc_html_e(
      "WUSPSC Forum",
      "wp-ultra-simple-paypal-shopping-cart"
  ); ?></a>.
 				<p>
 
-				<h4><?php _e(
+				<h4><?php esc_html_e(
         "Do you need quick and direct support?",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?></h4>
-				<p><?php _e(
+				<p><?php esc_html_e(
         "We can provide you \"Live Support\" for all your WordPress or Prestashop needs!",
         "wp-ultra-simple-paypal-shopping-cart"
-    ); ?> <a target="_blank" href="https://supersonique-studio.com/contact/"><?php _e(
+    ); ?> <a target="_blank" href="https://supersonique-studio.com/contact/"><?php esc_html_e(
      "click on Supersonique Studio Live Support",
      "wp-ultra-simple-paypal-shopping-cart"
- ); ?></a>. <?php _e(
+ ); ?></a>. <?php esc_html_e(
     "Support provided by Supersonique Studio Staff.",
     "wp-ultra-simple-paypal-shopping-cart"
 ); ?>
 				<p>
 
-				<h4><?php _e(
+				<h4><?php esc_html_e(
         "Do you like the WP Ultra Simple Paypal Shopping Cart Plugin?",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?></h4>
-				<p><?php _e(
+				<p><?php esc_html_e(
         "Please",
         "wp-ultra-simple-paypal-shopping-cart"
-    ); ?> <a target="_blank" href="https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/"><?php _e(
+    ); ?> <a target="_blank" href="https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/"><?php esc_html_e(
      "give it a good rating",
      "wp-ultra-simple-paypal-shopping-cart"
- ); ?></a> <?php _e(
+ ); ?></a> <?php esc_html_e(
     "on Wordpress website",
     "wp-ultra-simple-paypal-shopping-cart"
 ); ?>.</p>
@@ -2035,12 +2035,12 @@ jQuery(document).ready(function($) {
 
 		<div id="tabs-2">
 			<h2>
-				<div id="icon-options-general" class="icon32"></div><?php _e(
+				<div id="icon-options-general" class="icon32"></div><?php esc_html_e(
         "WP Ultra Simple Shopping Cart Settings",
         "wp-ultra-simple-paypal-shopping-cart"
-    ); ?> v <?php echo WUSPSC_VERSION; ?>
+    ); ?> v <?php echo esc_html( WUSPSC_VERSION ); ?>
 			</h2>
-			<form method="post" action="<?php echo $_SERVER["REQUEST_URI"]; ?>">
+			<form method="post" action="<?php echo esc_url( isset( $_SERVER["REQUEST_URI"] ) ? wp_unslash( $_SERVER["REQUEST_URI"] ) : "" ); ?>">
 				<input type="hidden" name="info_update" id="info_update" value="true">
 
 			<?php
@@ -2076,68 +2076,68 @@ jQuery(document).ready(function($) {
 <!-- Paypal -->
 <tr valign="top">
 <th scope="row">' .
-       __("Paypal Email Address", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Paypal Email Address", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="cart_paypal_email" value="' .
-       $defaultEmail .
+       esc_attr( $defaultEmail ) .
        '" size="40"></td>
 </tr>
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Paypal Sandbox (cart is in test)",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td>Test: <input type="radio" name="is_sandbox" value="1" ' .
-       $defaultSandboxChecked1 .
+       esc_attr( $defaultSandboxChecked1 ) .
        '/>&nbsp;Production: <input type="radio" name="is_sandbox" value="0" ' .
-       $defaultSandboxChecked2 .
+       esc_attr( $defaultSandboxChecked2 ) .
        "/><br> " .
-       __(
+       wp_kses( __(
            'You must open a free developer account to use sandbox for your tests before go live.<br> Go to <a href="https://developer.paypal.com/">https://developer.paypal.com/</a>, register and connect.',
            "wp-ultra-simple-paypal-shopping-cart"
-       ) .
+       ), wpussc_allowed_html() ) .
        '</td>
 </tr>
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Paypal Debug output (create local debug log file)",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td>ON: <input type="radio" name="wp_cart_enable_debug" value="1" ' .
-       $defaultDebugChecked1 .
+       esc_attr( $defaultDebugChecked1 ) .
        '/>&nbsp;OFF: <input type="radio" name="wp_cart_enable_debug" value="0" ' .
-       $defaultDebugChecked2 .
+       esc_attr( $defaultDebugChecked2 ) .
        "/>" .
        '</td>
 </tr>
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Use PayPal Profile Based Shipping",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_use_profile_shipping" value="1" ' .
-       $wpus_shopping_cart_use_profile_shipping .
+       esc_attr( $wpus_shopping_cart_use_profile_shipping ) .
        "><br>" .
-       __(
+       esc_html__(
            "Check this if you want to use",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        ' <a href="https://cms.paypal.com/us/cgi-bin/?&cmd=_render-content&content_ID=developer/e_howto_html_ProfileAndTools#id08A9EF00IQY" target="_blank">' .
-       __(
+       esc_html__(
            "PayPal profile based shipping",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        "</a>. " .
-       __(
+       esc_html__(
            "Using this will ignore any other shipping options that you have specified in this plugin.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2146,15 +2146,15 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Must Collect Shipping Address on PayPal",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_collect_address" value="1" ' .
-       $wpus_shopping_cart_collect_address .
+       esc_attr( $wpus_shopping_cart_collect_address ) .
        "><br>" .
-       __(
+       esc_html__(
            "If checked the customer will be forced to enter a shipping address on PayPal when checking out.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2165,12 +2165,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Base Shipping Cost", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Base Shipping Cost", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="cart_base_shipping_cost" value="' .
-       $baseShipping .
+       esc_attr( $baseShipping ) .
        '" size="5"> <br>' .
-       __(
+       esc_html__(
            "This is the base shipping cost that will be added to the total of individual products shipping cost. Put 0 if you do not want to charge shipping cost or use base shipping cost.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2179,15 +2179,15 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Free Shipping for Orders Over",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="text" name="cart_free_shipping_threshold" value="' .
-       $cart_free_shipping_threshold .
+       esc_attr( $cart_free_shipping_threshold ) .
        '" size="5"> <br>' .
-       __(
+       esc_html__(
            "When a customer orders more than this amount he/she will get free shipping. Leave empty if you do not want to use it.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2196,12 +2196,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Shipping fee per item", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Shipping fee per item", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_shipping_per_items" value="1" ' .
-       $wpus_shopping_cart_shipping_per_items .
+       esc_attr( $wpus_shopping_cart_shipping_per_items ) .
        "><br>" .
-       __(
+       esc_html__(
            "By default, shipping fee is multiply by the item's quantity added. If ticked only 1 shipping fee is added per items group.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2210,12 +2210,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Free Shipping", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Free Shipping", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="display_free_shipping" value="1" ' .
-       $displayFreeShipping .
+       esc_attr( $displayFreeShipping ) .
        "><br>" .
-       __(
+       esc_html__(
            " If ticked, display a shipping free message on cart.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2224,49 +2224,49 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Currency", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Currency", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="cart_payment_currency" value="' .
-       $defaultCurrency .
+       esc_attr( $defaultCurrency ) .
        '" maxlength="3" size="4"> (' .
-       __("e.g.", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("e.g.", "wp-ultra-simple-paypal-shopping-cart") .
        " USD, EUR, GBP, AUD)" .
-       __(
+       wp_kses( __(
            'Full list on <a target="_blank" href="https://cms.paypal.com/us/cgi-bin/?cmd=_render-content&content_ID=developer/e_howto_api_nvp_currency_codes">PayPal website</a>',
            "wp-ultra-simple-paypal-shopping-cart"
-       ) .
+       ), wpussc_allowed_html() ) .
        '</td>
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __("Currency Symbol", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Currency Symbol", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="cart_currency_symbol" value="' .
-       $defaultSymbol .
+       esc_attr( $defaultSymbol ) .
        '" size="2" style=""> (' .
-       __("e.g.", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("e.g.", "wp-ultra-simple-paypal-shopping-cart") .
        ' $, &#163;, &#8364;)
 </td>
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __("Currency display", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Currency display", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td>Is the currency symbol is displayed befor or after the price ? <input type="radio" name="cart_currency_symbol_order" value="1" ' .
-       $defaultSymbolOrderChecked1 .
+       esc_attr( $defaultSymbolOrderChecked1 ) .
        '/> Before or <input type="radio" name="cart_currency_symbol_order" value="2" ' .
-       $defaultSymbolOrderChecked2 .
+       esc_attr( $defaultSymbolOrderChecked2 ) .
        '/> After
 </td>
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __("Item global VAT", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Item global VAT", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="display_vat" value="' .
-       $display_vat .
+       esc_attr( $display_vat ) .
        '" size="5">%<br>' .
-       __(
+       esc_html__(
            "Add VAT rate. The VAT must be a percentage eg. 19.60. Leave empty to disable it.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2275,12 +2275,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Custom buttons", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Custom buttons", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="use_custom_button" value="1" ' .
-       $useCustomButton .
+       esc_attr( $useCustomButton ) .
        "><br>" .
-       __(
+       esc_html__(
            " If ticked, use following custom id & class on button.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2288,12 +2288,12 @@ jQuery(document).ready(function($) {
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __("Add to Cart button text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Add to Cart button text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="addToCartButtonName" value="' .
-       $addcart_button_name .
+       esc_attr( $addcart_button_name ) .
        '" size="100"><br>' .
-       __(
+       esc_html__(
            "To use a customized 'add to cart' button text, fill with a text or leave empty for using image as button background. Don't forget to add background-image to your theme's style.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2301,23 +2301,23 @@ jQuery(document).ready(function($) {
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Cart button id & class name (without the dash or dot)",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="text" name="add_cartstyle" value="' .
-       $add_cartstyle .
+       esc_attr( $add_cartstyle ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __("Checkout button text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Checkout button text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="checkoutButtonName" value="' .
-       $checkout_button_name .
+       esc_attr( $checkout_button_name ) .
        '" size="100"><br>' .
-       __(
+       esc_html__(
            "To use a customized 'checkout' button text, fill with a text or leave empty for using image as button background. Don't forget to add background-image to your theme's style.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2325,24 +2325,24 @@ jQuery(document).ready(function($) {
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Checkout button id & class name (without the dash or dot)",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="text" name="checkout_style" value="' .
-       $checkout_style .
+       esc_attr( $checkout_style ) .
        '" size="40"></td>
 </tr>
 
 <tr valign="top">
 <th scope="row">' .
-       __("Display product name", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Display product name", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="display_product_name" value="1" ' .
-       $display_product_name .
+       esc_attr( $display_product_name ) .
        ">" .
-       __(
+       esc_html__(
            " If ticked, display the product's name, otherwise hide it",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2351,15 +2351,15 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Display Product Options Inline",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="checkbox" name="display_product_inline" value="1" ' .
-       $display_product_inline .
+       esc_attr( $display_product_inline ) .
        ">" .
-       __(
+       esc_html__(
            " If ticked, display the product input without line break, otherwise it display each input to a new line.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2368,12 +2368,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Display quantity field", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Display quantity field", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="display_quantity" value="1" ' .
-       $display_quantity .
+       esc_attr( $display_quantity ) .
        ">" .
-       __(
+       esc_html__(
            " If ticked, display the quantity field to choose quantity before add to cart, otherwise quantity is 1.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2382,12 +2382,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Products Page URL", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Products Page URL", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="cart_products_page_url" value="' .
-       $cart_products_page_url .
+       esc_attr( $cart_products_page_url ) .
        '" size="100"><br>' .
-       __(
+       esc_html__(
            "This is the URL of your products page if you have any. If used, the shopping cart widget will display a link to this page when cart is empty",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2396,15 +2396,15 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Display Products URL in cart",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="checkbox" name="wpus_display_link_in_cart" value="1" ' .
-       $wpus_display_link_in_cart .
+       esc_attr( $wpus_display_link_in_cart ) .
        ">" .
-       __(
+       esc_html__(
            "If ticked, the product's link will not be display in cart. Activate it if you are using a page or a post for each product.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2413,12 +2413,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Display thumbnail in cart", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Display thumbnail in cart", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="wpus_display_thumbnail_in_cart" value="1" ' .
-       $wpus_display_thumbnail_in_cart .
+       esc_attr( $wpus_display_thumbnail_in_cart ) .
        ">" .
-       __(
+       esc_html__(
            "If ticked, the product's thumbnail will not be display in cart. Activate it if you are using a page or a post for each product.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2427,14 +2427,14 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Thumbnail size", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Thumbnail size", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" size="4" name="wpus_thumbnail_in_cart_width" value="' .
-       $wpus_thumbnail_in_cart_width .
+       esc_attr( $wpus_thumbnail_in_cart_width ) .
        '"> px / <input type="text" size="4" name="wpus_thumbnail_in_cart_height" value="' .
-       $wpus_thumbnail_in_cart_height .
+       esc_attr( $wpus_thumbnail_in_cart_height ) .
        '"> px ' .
-       __(
+       esc_html__(
            "Size in pixel of product's thumbnail display in cart. Displayed if product's thumbnail are activate and if you'r using a page or a post for each product.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2443,12 +2443,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __('Hide "Cart Empty" message', "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__('Hide "Cart Empty" message', "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_empty_hide" value="1" ' .
-       $wp_cart_empty_hide .
+       esc_attr( $wp_cart_empty_hide ) .
        "><br>" .
-       __(
+       esc_html__(
            "If ticked, the shopping cart empty message on page/post or widget will not be display.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2457,15 +2457,15 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Hide items count display message",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_items_in_cart_hide" value="1" ' .
-       $wpus_shopping_cart_items_in_cart_hide .
+       esc_attr( $wpus_shopping_cart_items_in_cart_hide ) .
        "><br>" .
-       __(
+       esc_html__(
            "If ticked, the items in cart count message on page/post or widget will not be display.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2474,12 +2474,12 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __("Hide Shopping Cart Image", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Hide Shopping Cart Image", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_image_hide" value="1" ' .
-       $wp_cart_image_hide .
+       esc_attr( $wp_cart_image_hide ) .
        "><br>" .
-       __(
+       esc_html__(
            "If ticked the shopping cart image will not be shown.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2487,29 +2487,29 @@ jQuery(document).ready(function($) {
 </tr>
 
 ' .
-       $qtranstalex_msg .
+       wp_kses( $qtranstalex_msg, wpussc_allowed_html() ) .
        '
 
 <tr valign="top">
 	<th scope="row">' .
-       __("Shopping Cart title", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Shopping Cart title", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 	<td><input type="text" name="wp_cart_title" value="' .
-       $title .
+       esc_attr( $title ) .
        '" size="40"></td>
 </tr>
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Text/Image to Show When Cart Empty",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="text" name="wp_cart_empty_text" value="' .
-       $emptyCartText .
+       esc_attr( $emptyCartText ) .
        '" size="60"><br>' .
-       __(
+       esc_html__(
            "You can either enter plain text or the URL of an image that you want to show when the shopping cart is empty",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2518,33 +2518,33 @@ jQuery(document).ready(function($) {
 
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            'Singular "product in your cart" text',
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="text" name="singular_items_text" value="' .
-       $singular_items_text .
+       esc_attr( $singular_items_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            'Plural "products in your cart" text',
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="text" name="plural_items_text" value="' .
-       $plural_items_text .
+       esc_attr( $plural_items_text ) .
        '" size="40"></td>
 </tr>
 
 <tr valign="top">
 <th scope="row">' .
-       __("Subtotal text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Subtotal text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="subtotal_text" value="' .
-       $subtotal_text .
+       esc_attr( $subtotal_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
@@ -2552,91 +2552,91 @@ jQuery(document).ready(function($) {
 
 <!-- Shipping label customization -->
 <th scope="row">' .
-       __("Shipping text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Shipping text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="shipping_text" value="' .
-       $shipping_text .
+       esc_attr( $shipping_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Total amount label customization -->
 <th scope="row">' .
-       __("Total text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Total text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="total_text" value="' .
-       $total_text .
+       esc_attr( $total_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Product/item name column header customization -->
 <th scope="row">' .
-       __("Item name text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Item name text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="item_name_text" value="' .
-       $item_name_text .
+       esc_attr( $item_name_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Quantity column header customization -->
 <th scope="row">' .
-       __("Quantity text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Quantity text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="qualtity_text" value="' .
-       $qualtity_text .
+       esc_attr( $qualtity_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Price column header customization -->
 <th scope="row">' .
-       __("Price text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Price text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="price_text" value="' .
-       $price_text .
+       esc_attr( $price_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- VAT/Tax label customization -->
 <th scope="row">' .
-       __("VAT text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("VAT text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="vat_text" value="' .
-       $vat_text .
+       esc_attr( $vat_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Item count display text customization (e.g., "3 items in cart") -->
 <th scope="row">' .
-       __("Item count text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Item count text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="item_qty_string" value="' .
-       $itemQtyString .
+       esc_attr( $itemQtyString ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Empty cart message customization -->
 <th scope="row">' .
-       __("No item in cart text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("No item in cart text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="no_item_in_cart_string" value="' .
-       $noItemInCartString .
+       esc_attr( $noItemInCartString ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Remove item button text customization -->
 <th scope="row">' .
-       __("Remove text", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Remove text", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="remove_text" value="' .
-       $remove_text .
+       esc_attr( $remove_text ) .
        '" size="40"></td>
 </tr>
 <tr valign="top">
 <!-- Link text for "continue shopping" or "visit shop" button -->
 <th scope="row">' .
-       __("Products page URL title", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Products page URL title", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="wp_cart_visit_shop_text" value="' .
-       $wp_cart_visit_shop_text .
+       esc_attr( $wp_cart_visit_shop_text ) .
        '" size="100"></td>
 </tr>
 
@@ -2645,12 +2645,12 @@ jQuery(document).ready(function($) {
 <!-- Return URL after successful payment - where customers are redirected after completing payment -->
 <tr valign="top">
 <th scope="row">' .
-       __("Return URL", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Return URL", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="cart_return_from_paypal_url" value="' .
-       $return_url .
+       esc_attr( $return_url ) .
        '" size="100"><br>' .
-       __(
+       esc_html__(
            "This is the URL the customer will be redirected to after a successful payment",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2660,21 +2660,21 @@ jQuery(document).ready(function($) {
 <!-- Auto-redirect feature for streamlined checkout process -->
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Automatic redirection to checkout page",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_auto_redirect_to_checkout_page" value="1" ' .
-       $wpus_shopping_cart_auto_redirect_to_checkout_page .
+       esc_attr( $wpus_shopping_cart_auto_redirect_to_checkout_page ) .
        '>
 ' .
-       __("Checkout Page URL", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Checkout Page URL", "wp-ultra-simple-paypal-shopping-cart") .
        ': <input type="text" name="cart_checkout_page_url" value="' .
-       $cart_checkout_page_url .
+       esc_attr( $cart_checkout_page_url ) .
        '" size="60">
 <br>' .
-       __(
+       esc_html__(
            "If checked the visitor will be redirected to the Checkout page after a product is added to the cart. You must enter a URL in the Checkout Page URL field for this to work.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2684,16 +2684,16 @@ jQuery(document).ready(function($) {
 <!-- Cart reset option for better user experience after payment completion -->
 <tr valign="top">
 <th scope="row">' .
-       __(
+       esc_html__(
            "Reset Cart After Redirection to Return Page",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</th>
 <td><input type="checkbox" name="wpus_shopping_cart_reset_after_redirection_to_return_page" value="1" ' .
-       $wpus_shopping_cart_reset_after_redirection_to_return_page .
+       esc_attr( $wpus_shopping_cart_reset_after_redirection_to_return_page ) .
        '>
 <br>' .
-       __(
+       esc_html__(
            "If checked the shopping cart will be reset when the customer lands on the return URL (Thank You) page.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2704,53 +2704,53 @@ jQuery(document).ready(function($) {
 <!-- This section configures an optional intermediate form step between cart and PayPal checkout -->
 <tr valign="top">
 <th scope="row">' .
-       __("3 steps cart form URL", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("3 steps cart form URL", "wp-ultra-simple-paypal-shopping-cart") .
        '</th>
 <td><input type="text" name="cart_validate_url" value="' .
-       $cart_validate_url .
+       esc_attr( $cart_validate_url ) .
        '" size="100"><p>' .
-       __(
+       esc_html__(
            "Configure this URL if you like to have a form as step 2, before the final paypal cart (use [validate_wp_shopping_cart] shortcod on th first step cart page). Leave empty if you not need this.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '<br/>
 	' .
-       __(
+       wp_kses( __(
            'You can install and use <a href="https://wordpress.org/plugins/contact-form-7/" target="_blank">Contact form 7</a> for example and set your form with the following informations.',
            "wp-ultra-simple-paypal-shopping-cart"
-       ) .
+       ), wpussc_allowed_html() ) .
        ':
 	<ol>
 		<li>' .
-       __("Go to edit your form", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Go to edit your form", "wp-ultra-simple-paypal-shopping-cart") .
        ',</li>
 		<li>' .
-       __(
+       esc_html__(
            'Scroll down and go to "Additional Settings" text area',
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        ',</li>
 		<li>' .
-       __(
+       esc_html__(
            "Paste => on_sent_ok: \"location = 'http://example.com/mycart';\" (replace http://example.com/mycart by your own URL) ",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        ',</li>
 		<li>' .
-       __(
+       esc_html__(
            "And create http://example.com/mycart page if not existing, plus past [show_wp_shopping_cart] shortcode",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '</li>
 	</ol>
 	' .
-       __(
+       esc_html__(
            "This will permit to receive user's input before go on paypal final's validation.",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        '<br/>
 	' .
-       __(
+       esc_html__(
            "The customer will be redirected to cart with paypal button after successful form submit",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
@@ -2764,7 +2764,7 @@ jQuery(document).ready(function($) {
 	<!-- Form submission button for saving all configuration changes -->
 	<div class="submit">
 		<input type="submit" class="button-primary" name="info_update" value="' .
-       __("Update Options", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Update Options", "wp-ultra-simple-paypal-shopping-cart") .
        '">
 	</div>
 </form>
@@ -2773,12 +2773,12 @@ jQuery(document).ready(function($) {
 
    // Plugin promotion and rating request section
    echo "<p>" .
-       __(
+       esc_html__(
            "Like the WP Ultra Simple Paypal Shopping Cart Plugin?",
            "wp-ultra-simple-paypal-shopping-cart"
        ) .
        ' <a href="https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/" target="_blank">' .
-       __("Give it a good rating", "wp-ultra-simple-paypal-shopping-cart") .
+       esc_html__("Give it a good rating", "wp-ultra-simple-paypal-shopping-cart") .
        "</a></p>";
 }
 
@@ -2796,7 +2796,7 @@ function wp_cart_options()
 {
     // Output the main page wrapper with WordPress admin styling
     echo '<div class="wrap"><h2>' .
-        __(
+        esc_html__(
             "WP Ultra simple Paypal Cart Options",
             "wp-ultra-simple-paypal-shopping-cart"
         ) .

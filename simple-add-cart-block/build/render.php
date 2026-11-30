@@ -5,4 +5,4 @@
  */
 ?>
 
-<p <?php echo get_block_wrapper_attributes(); ?>><?php echo print_wp_cart_action("[wp_cart:" . $attributes["productName"] . ":price:" . $attributes["productPrice"] . ":end]") ?></p>
+<p <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>><?php echo wp_kses( print_wp_cart_action("[wp_cart:" . $attributes["productName"] . ":price:" . $attributes["productPrice"] . ":end]"), wpussc_allowed_html() ); ?></p>

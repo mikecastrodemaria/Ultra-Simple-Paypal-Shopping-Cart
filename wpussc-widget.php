@@ -21,22 +21,22 @@ function show_wp_paypal_shopping_cart_widget($args) {
 
 	if(empty($cart_title)) $cart_title = __("Shopping Cart", "wp-ultra-simple-paypal-shopping-cart");
 
-	echo $before_widget;
+	echo wp_kses_post( $before_widget );
 
 	if(cart_not_empty()) {
 		if(empty($cart_validation_url)) {
-			echo $before_title . $cart_title . $after_title;
-			echo print_wpus_shopping_cart("paypal","widget");
+			echo wp_kses_post( $before_title ) . esc_html( $cart_title ) . wp_kses_post( $after_title );
+			echo wp_kses( print_wpus_shopping_cart("paypal","widget"), wpussc_allowed_html() );
 		} else {
-			echo $before_title . $cart_title . $after_title;
-			echo print_wpus_shopping_cart("validate","widget");
+			echo wp_kses_post( $before_title ) . esc_html( $cart_title ) . wp_kses_post( $after_title );
+			echo wp_kses( print_wpus_shopping_cart("validate","widget"), wpussc_allowed_html() );
 		}
 	} elseif($emptyCartAllowDisplay == "") {
-		echo $before_title . $cart_title . $after_title;
-		echo print_wpus_shopping_cart("paypal","widget");
+		echo wp_kses_post( $before_title ) . esc_html( $cart_title ) . wp_kses_post( $after_title );
+		echo wp_kses( print_wpus_shopping_cart("paypal","widget"), wpussc_allowed_html() );
 	}
 
-	echo $after_widget;
+	echo wp_kses_post( $after_widget );
 }
 
 //

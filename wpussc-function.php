@@ -19,6 +19,84 @@ Version: v1.4.1
 $__UP_plug_prefix = "wpussc";
 
 /**
+ * Allowed HTML for markup echoed by the plugin (cart, product forms, admin screens).
+ *
+ * Extends the post allowlist with the form controls the cart is made of, so that
+ * output can be passed through wp_kses() at the point of echo without losing the forms.
+ *
+ * @return array Allowed tags and attributes, in wp_kses() format.
+ */
+function wpussc_allowed_html()
+{
+	static $allowed = null;
+
+	if (null !== $allowed) {
+		return $allowed;
+	}
+
+	$common = array(
+		'id'     => true,
+		'class'  => true,
+		'style'  => true,
+		'title'  => true,
+		'data-*' => true,
+	);
+
+	$allowed = wp_kses_allowed_html('post');
+
+	$allowed['form'] = $common + array(
+		'action'   => true,
+		'method'   => true,
+		'name'     => true,
+		'target'   => true,
+		// The cart forms rely on these two inline handlers (ReadForm / auto submit on quantity change).
+		'onsubmit' => true,
+	);
+	$allowed['input'] = $common + array(
+		'type'        => true,
+		'name'        => true,
+		'value'       => true,
+		'size'        => true,
+		'alt'         => true,
+		'src'         => true,
+		'border'      => true,
+		'checked'     => true,
+		'disabled'    => true,
+		'readonly'    => true,
+		'required'    => true,
+		'placeholder' => true,
+		'min'         => true,
+		'max'         => true,
+		'step'        => true,
+		'maxlength'   => true,
+		'onchange'    => true,
+	);
+	$allowed['select'] = $common + array(
+		'name'     => true,
+		'required' => true,
+		'onchange' => true,
+	);
+	$allowed['option'] = array(
+		'value'    => true,
+		'selected' => true,
+	);
+	$allowed['button'] = $common + array(
+		'type'  => true,
+		'name'  => true,
+		'value' => true,
+	);
+	$allowed['label'] = $common + array(
+		'for' => true,
+	);
+	$allowed['ion-icon'] = array(
+		'name'  => true,
+		'class' => true,
+	);
+
+	return $allowed;
+}
+
+/**
  * Encodes special HTML characters to prevent XSS attacks
  * 
  * Part of jasonwoof utility functions for sanitizing and encoding data.
@@ -94,7 +172,7 @@ function do_price($val)
 	if (is_float($val) || is_int($val)) {
 		// Get currency format from WordPress options
 		$format = get_option('cart_payment_currency');
-		echo $format;
+		echo esc_html( $format );
 		// Set locale for monetary formatting
 		setlocale(LC_MONETARY, $format);
 		// Format price to 2 decimal places with dot separator
@@ -513,7 +591,7 @@ function print_payment_currency($price, $symbol, $decimal, $defaultSymbolOrder)
 function wp_paypal_shopping_cart_widget_control()
 {
 	// Display instructional message with internationalization support
-	echo "<p>" . __("Set the Plugin Settings from the Settings menu", "wp-ultra-simple-paypal-shopping-cart") . "</p>";
+	echo "<p>" . esc_html__("Set the Plugin Settings from the Settings menu", "wp-ultra-simple-paypal-shopping-cart") . "</p>";
 }
 
 /**

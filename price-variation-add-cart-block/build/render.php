@@ -18,6 +18,6 @@ $varlist .= "]";
 $content = "[wp_cart:" . $productName . ":price:" . $varlist . ":end]";
 // error_log(var_export($content, true), 3, "D:/Xampp/htdocs/wordpress/wp-content/plugins/wp-ultra-simple-paypal-shopping-cart/debug.log");
 ?>
-<p <?php echo get_block_wrapper_attributes(); ?>>
-    <?php echo print_wp_cart_action($content) ?>
+<p <?php echo wp_kses_data( get_block_wrapper_attributes() ); ?>>
+    <?php echo wp_kses( print_wp_cart_action($content), wpussc_allowed_html() ); ?>
 </p>
