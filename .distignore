@@ -1,6 +1,7 @@
 # Files left out of the plugin zip sent to WordPress.org
 .git
 .github
+.claude
 .gitignore
 .distignore
 phpcs.xml
