@@ -340,7 +340,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * New : optional reassurance notice under the PayPal button
 * New : the PayPal diagnostic log can be read from the "Activity" tab
 * Enhancement : on new installs the customer form only asks for a name and an e-mail address, the other fields can be turned on in the settings
-* Enhancement : French translation of the customer form and of the new screens
+* Enhancement : French, German and Spanish translations of the customer form and of the new screens
 
 == External services ==
 

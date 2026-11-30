@@ -338,7 +338,7 @@ More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com
 - **New**: optional reassurance notice under the PayPal button
 - **New**: the PayPal diagnostic log can be read from the "Activity" tab
 - **Enhancement**: on new installs the customer form only asks for a name and an e-mail address, the other fields can be turned on in the settings
-- **Enhancement**: French translation of the customer form and of the new screens
+- **Enhancement**: French, German and Spanish translations of the customer form and of the new screens
 
 ## Upgrade Notice  
   

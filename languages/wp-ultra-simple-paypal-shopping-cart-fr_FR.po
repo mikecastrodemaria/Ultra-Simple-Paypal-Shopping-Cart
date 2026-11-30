@@ -1345,10 +1345,10 @@ msgid "PayPal e-mail address"
 msgstr "Adresse e-mail PayPal"
 
 msgid "Enter the e-mail address of your PayPal account in the \"Settings\" tab: payments are sent to it."
-msgstr "Saisissez l'adresse e-mail de votre compte PayPal dans l'onglet « Réglages » : les paiements y sont envoyés."
+msgstr "Saisissez l'adresse e-mail de votre compte PayPal dans l'onglet « Paramètres » : les paiements y sont envoyés."
 
 msgid "Choose the currency of your shop in the \"Settings\" tab."
-msgstr "Choisissez la devise de votre boutique dans l'onglet « Réglages »."
+msgstr "Choisissez la devise de votre boutique dans l'onglet « Paramètres »."
 
 msgid "Connection to PayPal"
 msgstr "Connexion à PayPal"
@@ -1375,7 +1375,7 @@ msgid "Test mode is on"
 msgstr "Le mode test est activé"
 
 msgid "Payments go to the PayPal sandbox: no real money moves. Switch to \"Production\" in the \"Settings\" tab when you are ready to sell."
-msgstr "Les paiements passent par la sandbox PayPal : aucun argent réel ne circule. Passez en « Production » dans l'onglet « Réglages » quand vous êtes prêt à vendre."
+msgstr "Les paiements passent par la sandbox PayPal : aucun argent réel ne circule. Passez en « Production » dans l'onglet « Paramètres » quand vous êtes prêt à vendre."
 
 msgid "Live mode"
 msgstr "Mode production"
@@ -1390,13 +1390,13 @@ msgid "Nothing is kept on this site, the form is only sent to you by e-mail."
 msgstr "Rien n'est conservé sur ce site, le formulaire vous est seulement envoyé par e-mail."
 
 msgid "The customer form keeps nothing on this site, but no e-mail address is set to receive it: enter one in the \"Settings\" tab."
-msgstr "Le formulaire client ne conserve rien sur ce site, mais aucune adresse e-mail n'est définie pour le recevoir : saisissez-en une dans l'onglet « Réglages »."
+msgstr "Le formulaire client ne conserve rien sur ce site, mais aucune adresse e-mail n'est définie pour le recevoir : saisissez-en une dans l'onglet « Paramètres »."
 
 msgid "Contacts are deleted automatically after %d days."
 msgstr "Les contacts sont supprimés automatiquement après %d jours."
 
 msgid "Contacts sent with the customer form are kept until you delete them. You can set an automatic deletion delay in the \"Settings\" tab."
-msgstr "Les contacts envoyés par le formulaire client sont conservés jusqu'à ce que vous les supprimiez. Vous pouvez définir un délai de suppression automatique dans l'onglet « Réglages »."
+msgstr "Les contacts envoyés par le formulaire client sont conservés jusqu'à ce que vous les supprimiez. Vous pouvez définir un délai de suppression automatique dans l'onglet « Paramètres »."
 
 msgid "Contact deleted."
 msgstr "Contact supprimé."
@@ -1489,7 +1489,7 @@ msgid "PayPal diagnostic log"
 msgstr "Journal de diagnostic PayPal"
 
 msgid "The diagnostic log is off. If payments do not show up in the journal, turn \"Debug\" on in the \"Settings\" tab, make a test purchase and come back here."
-msgstr "Le journal de diagnostic est désactivé. Si les paiements n'apparaissent pas dans le journal, activez « Debug » dans l'onglet « Réglages », faites un achat de test et revenez ici."
+msgstr "Le journal de diagnostic est désactivé. Si les paiements n'apparaissent pas dans le journal, activez « Debug » dans l'onglet « Paramètres », faites un achat de test et revenez ici."
 
 msgid "The log is empty: PayPal has not contacted this site since the log was turned on."
 msgstr "Le journal est vide : PayPal n'a pas contacté ce site depuis son activation."
