@@ -110,7 +110,7 @@ class WPUSSC_Elementor_Simple_Variation_Add_Cart_Widget extends \Elementor\Widge
 		}
 		$price = wpussc_tag_price($settings['product_price']);
 		$var = wpussc_tag_variation(1, isset($settings['variation_name']) ? $settings['variation_name'] : '', $this->column(isset($settings['variations']) ? $settings['variations'] : array(), 'variation'));
-		echo wp_kses(print_wp_cart_action('[wp_cart:' . $name . ':price:' . $price . $var . ':end]'), wpussc_allowed_html());
+		echo wp_kses(wpussc_print_cart_action('[wp_cart:' . $name . ':price:' . $price . $var . ':end]'), wpussc_allowed_html());
 	}
 
 	/**

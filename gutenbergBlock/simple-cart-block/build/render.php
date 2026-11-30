@@ -11,5 +11,5 @@ if (!defined("ABSPATH")) {
 }
 ?>
 <div <?php echo wp_kses_data(get_block_wrapper_attributes()); ?>>
-    <?php echo wp_kses(show_wpus_shopping_cart_handler(), wpussc_allowed_html()); ?>
+    <?php echo wp_kses(wpussc_show_shopping_cart_handler(), wpussc_allowed_html()); ?>
 </div>

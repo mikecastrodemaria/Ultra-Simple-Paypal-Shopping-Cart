@@ -75,7 +75,7 @@ class WPUSSC_Elementor_Simple_Add_Cart_Widget extends \Elementor\Widget_Base {
 			return;
 		}
 		$price = wpussc_tag_price($settings['product_price']);
-		echo wp_kses(print_wp_cart_action('[wp_cart:' . $name . ':price:' . $price . ':end]'), wpussc_allowed_html());
+		echo wp_kses(wpussc_print_cart_action('[wp_cart:' . $name . ':price:' . $price . ':end]'), wpussc_allowed_html());
 	}
 
 

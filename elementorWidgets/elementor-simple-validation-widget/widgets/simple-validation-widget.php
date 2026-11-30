@@ -38,7 +38,7 @@ class WPUSSC_Elementor_Simple_Validation_Widget extends \Elementor\Widget_Base {
 
 	protected function render()
 	{
-		echo wp_kses(validate_wpus_shopping_cart_handler(), wpussc_allowed_html());
+		echo wp_kses(wpussc_validate_shopping_cart_handler(), wpussc_allowed_html());
 	}
 
 

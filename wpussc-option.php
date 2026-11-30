@@ -216,7 +216,7 @@ function wpussc_admin_allowed_html()
  */
 function wpussc_is_key_defined($key)
 {
-    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by show_wp_cart_options_page().
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified by wpussc_show_options_page().
     return !empty($_POST[$key]);
 }
 
@@ -224,7 +224,7 @@ function wpussc_is_key_defined($key)
  * Main function to display and handle the plugin options page
  * This function processes form submissions and renders the admin interface
  */
-function show_wp_cart_options_page()
+function wpussc_show_options_page()
 {
     // Only administrators may view this page and process its forms.
     if (!current_user_can("manage_options")) {
@@ -951,7 +951,7 @@ function show_wp_cart_options_page()
           "To add the 'Add to Cart' button directly in your theme files, use this PHP function:",
           "wp-ultra-simple-paypal-shopping-cart"
       ); ?><br>
-						<code>&lt;?php echo print_wp_cart_button_for_product('PRODUCT-NAME', PRODUCT-PRICE); ?&gt;</code>
+						<code>&lt;?php echo wpussc_print_cart_button_for_product('PRODUCT-NAME', PRODUCT-PRICE); ?&gt;</code>
 
 						<?php esc_html_e(
           "To display the number of items in the cart:",
@@ -1223,7 +1223,7 @@ function show_wp_cart_options_page()
 
 		<?php
   // Detect user language for proper donation button display
-  $language = __UP_detect_language();
+  $language = wpussc_detect_language();
   if (!file_exists(WUSPSC_PLUGIN_DIR . "images/btn_donateCC_LG-" . $language . ".gif")) {
       $language = "en_US";
   }
@@ -2803,7 +2803,7 @@ function show_wp_cart_options_page()
  * @since 1.0.0
  * @return void Outputs HTML content directly to the browser
  */
-function wp_cart_options()
+function wpussc_options()
 {
     // Output the main page wrapper with WordPress admin styling
     echo wp_kses('<div class="wrap"><h2>' .
@@ -2817,7 +2817,7 @@ function wp_cart_options()
     echo '<div id="poststuff"><div id="post-body">';
     
     // Call the main function that renders all the options content
-    show_wp_cart_options_page();
+    wpussc_show_options_page();
     
     // Close the content area divs
     echo "</div></div>";
@@ -2837,7 +2837,7 @@ function wp_cart_options()
  * @since 1.0.0
  * @return void
  */
-function wp_cart_options_page()
+function wpussc_options_page()
 {
     global $wpussc_options_page_hook;
 
@@ -2855,7 +2855,7 @@ function wp_cart_options_page()
         // Menu slug (unique identifier for this page)
         "wp-ultra-simple-paypal-shopping-cart/wpussc-option.php",
         // Callback function that renders the page content
-        "wp_cart_options"
+        "wpussc_options"
     );
 }
 
@@ -2868,6 +2868,6 @@ function wp_cart_options_page()
  * 
  * @since 1.0.0
  */
-add_action("admin_menu", "wp_cart_options_page");
+add_action("admin_menu", "wpussc_options_page");
 
 ?>

@@ -64,7 +64,7 @@ And if something designs, don't hesitate to ask, we love new challenges who make
 
 == Usage ==
 
-* To add the ‘Add to Cart’ button on you theme’s template files, use <?php echo print_wp_cart_button_for_product(‘PRODUCT-NAME’, PRODUCT-PRICE); ?> . Replace PRODUCT-NAME and PRODUCT-PRICE with the actual name and price.
+* To add the ‘Add to Cart’ button on you theme’s template files, use <?php echo wpussc_print_cart_button_for_product(‘PRODUCT-NAME’, PRODUCT-PRICE); ?> . Replace PRODUCT-NAME and PRODUCT-PRICE with the actual name and price.
 * To display the numbers of items in cart use <?php echo wpusc_cart_item_qty(); ?> . The string display are set in the plugin's settings.
 * To add the 'Add to Cart' button simply add the trigger text [wp_cart:PRODUCT-NAME:price:PRODUCT-PRICE:end] to a post or page next to the product. Replace PRODUCT-NAME and PRODUCT-PRICE with the actual name and price.
 * To add the 'Add to Cart' button on the sidebar use the widget.
@@ -327,6 +327,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the plugin is now published by Ultra Prod SAS (author, support and website links)
 
 = V6.0.2 =
+* Enhancement : the plugin functions are now prefixed with wpussc_ (for example wpussc_print_cart_button_for_product), the previous names keep working as deprecated aliases
 * Enhancement : the settings page scripts (tabs, discount code form) are loaded from an enqueued file instead of inline script tags
 * Enhancement : the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 

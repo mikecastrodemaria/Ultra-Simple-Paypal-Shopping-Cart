@@ -33,8 +33,8 @@ if (!function_exists('__UP_activation_notice')) {
 //add_action( 'activation_notice', '__UP_defined_error' );
 */
 
-if (!function_exists('__UP_strtolower_utf8')) {
-	function __UP_strtolower_utf8($string)
+if (!function_exists('wpussc_strtolower_utf8')) {
+	function wpussc_strtolower_utf8($string)
 	{
 
 		$__UP_convert_to = array(
@@ -223,13 +223,13 @@ if (!function_exists('__UP_strtolower_utf8')) {
 	}
 }
 
-if (!function_exists('__UP_detect_language')) {
+if (!function_exists('wpussc_detect_language')) {
 	/**
 	 * Returns the locale used for PayPal assets, limited to the supported ones.
 	 *
 	 * @return string One of fr_FR, de_DE, es_ES, it_IT, en_US.
 	 */
-	function __UP_detect_language()
+	function wpussc_detect_language()
 	{
 		$locale = function_exists('determine_locale') ? determine_locale() : get_locale();
 		return in_array($locale, array('fr_FR', 'de_DE', 'es_ES', 'it_IT'), true) ? $locale : 'en_US';
@@ -237,8 +237,8 @@ if (!function_exists('__UP_detect_language')) {
 }
 
 /* force jQuery UI Load for admin */
-if (!function_exists('__UP_wp_load_scripts')) {
-	function __UP_wp_load_scripts()
+if (!function_exists('wpussc_load_admin_scripts')) {
+	function wpussc_load_admin_scripts()
 	{
 		wp_enqueue_script('jquery');
 		wp_enqueue_script('jquery-ui-core');
@@ -247,6 +247,6 @@ if (!function_exists('__UP_wp_load_scripts')) {
 }
 
 /* WP Hooks : http://codex.wordpress.org/Function_Reference/add_action */
-add_action('admin_print_scripts', '__UP_wp_load_scripts');
+add_action('admin_print_scripts', 'wpussc_load_admin_scripts');
 
 ?>

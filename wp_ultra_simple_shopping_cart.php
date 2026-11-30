@@ -84,7 +84,7 @@ add_action("init", "wuspsc_startsession", 1);
  */
 function wuspsc_settings_link($links)
 {
-    // Link to the options page registered by wp_cart_options_page()
+    // Link to the options page registered by wpussc_options_page()
     $settings_link =
         '<a href="' .
         esc_url(admin_url("options-general.php?page=" . rawurlencode(plugin_basename(WUSPSC_PLUGIN_DIR . "wpussc-option.php")))) .
@@ -157,6 +157,7 @@ require "wpussc-gblock.php";      // Gutenberg blocks and Elementor widgets
 require "wpussc-discount.php";    // Discount code functionality
 require "wpussc-form.php";        // Customer details form (3 steps checkout)
 require "paypal.php";             // PayPal IPN listener
+require "wpussc-deprecated.php"; // Deprecated function names (aliases)
 
 /**
  * Creates the plugin tables when the plugin is activated.
@@ -377,7 +378,7 @@ function wpussc_handle_paypal_return()
         return;
     }
     // Discount usage is counted by the PayPal IPN listener, once the payment is verified.
-    reset_wp_cart();
+    wpussc_reset_cart();
     $return_url = get_option("cart_return_from_paypal_url");
     if (!empty($return_url)) {
         wp_safe_redirect(esc_url_raw($return_url));
@@ -476,9 +477,9 @@ function wpussc_handle_requests()
         if (!$found) {
             $products[] = [
                 "name" => $posted_product,
-                "price" => get_the_price($raw_price),
+                "price" => wpussc_get_the_price($raw_price),
                 "quantity" => $quantity,
-                "shipping" => get_the_price($raw_shipping),
+                "shipping" => wpussc_get_the_price($raw_shipping),
                 "cartLink" => esc_url_raw(wpussc_post("cartLink")),
                 "item_number" => wpussc_post("item_number"),
             ];
@@ -507,7 +508,7 @@ function wpussc_handle_requests()
         $quantity = min(9999, absint(wpussc_post("quantity")));
         if (isset($products[$idx])) {
             // The row is identified by its position and double checked by its name.
-            $name = get_the_name($products[$idx]["name"]);
+            $name = wpussc_get_the_name($products[$idx]["name"]);
             if ($name === $posted_product && $quantity > 0) {
                 $products[$idx]["quantity"] = $quantity;
             } elseif ($name === $posted_product) {
@@ -546,7 +547,7 @@ function wpussc_reset_cart_on_return_page()
         return;
     }
     if (untrailingslashit($return_url) === untrailingslashit(get_permalink(get_queried_object_id()))) {
-        reset_wp_cart();
+        wpussc_reset_cart();
     }
 }
 add_action("wp", "wpussc_reset_cart_on_return_page");
@@ -573,7 +574,7 @@ add_action("wp", "wpussc_reset_cart_on_return_page");
  * @global object $plugin_dir_name WordPress plugin directory name
  * @global object $post Current WordPress post object
  */
-function print_wpus_shopping_cart($step = "paypal", $type = "page")
+function wpussc_print_shopping_cart($step = "paypal", $type = "page")
 {
     global $plugin_dir_name;
     global $post;
@@ -583,8 +584,8 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
     $emptyCartAllowDisplay = get_option("wpus_shopping_cart_empty_hide");
     
     // Display empty cart message if cart is empty
-    if (!cart_not_empty()) {
-        $output = (string) get_the_empty_cart_content();
+    if (!wpussc_cart_not_empty()) {
+        $output = (string) wpussc_get_the_empty_cart_content();
     }
 
     // Message set by wpussc_handle_requests() when a cart request was refused
@@ -734,9 +735,9 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
         
         // Calculate totals by iterating through cart items
         foreach ($cart_items as $item) {
-            $total += (int) $item["quantity"] * get_the_price($item["price"]);
+            $total += (int) $item["quantity"] * wpussc_get_the_price($item["price"]);
 
-            $item_shipping = get_the_price($item["shipping"]);
+            $item_shipping = wpussc_get_the_price($item["shipping"]);
             $wpus_shopping_cart_shipping_per_items = get_option(
                 "wpus_shopping_cart_shipping_per_items"
             );
@@ -790,9 +791,9 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
           $output_name = empty($output_name) ? "" : $output_name;
 
           foreach ($cart_items as $item) {
-              $price = get_the_price($item["price"]);
+              $price = wpussc_get_the_price($item["price"]);
 
-              $name = get_the_name($item["name"]);
+              $name = wpussc_get_the_name($item["name"]);
 
               $wpus_display_link_in_cart = get_option(
                   "wpus_display_link_in_cart"
@@ -875,7 +876,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
           </form>
         </td>
 				<td class=\"left\">" .
-                  print_payment_currency(
+                  wpussc_print_payment_currency(
                       $price * $item["quantity"],
                       $paypal_symbol,
                       $decimal,
@@ -958,7 +959,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
               esc_html(get_option("subtotal_text")) .
               ": </td>
 				<td colspan=\"2\" class=\"subcell left subcellamount\">" .
-              print_payment_currency(
+              wpussc_print_payment_currency(
                   $total,
                   $paypal_symbol,
                   $decimal,
@@ -1033,7 +1034,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                       esc_html(get_option("wpussc_discount_label")) .
                       ": </td>
           <td colspan=\"2\" class=\"discountcell left discountamount\">-" .
-                      print_payment_currency(
+                      wpussc_print_payment_currency(
                           $discount_applied,
                           $paypal_symbol,
                           $decimal,
@@ -1052,7 +1053,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   esc_html(get_option("shipping_text")) .
                   ": </td>
 				<td colspan=\"2\" class=\"shipcell left shipamount\">" .
-                  print_payment_currency(
+                  wpussc_print_payment_currency(
                       $postage_cost,
                       $paypal_symbol,
                       $decimal,
@@ -1086,7 +1087,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   esc_html($display_vat) .
                   "%): </td>
 				<td colspan=\"2\" class=\"vatcell left vatamount\">" .
-                  print_payment_currency(
+                  wpussc_print_payment_currency(
                       $total_vat,
                       $paypal_symbol,
                       $decimal,
@@ -1109,7 +1110,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
    		<tr id=\"ppcheckout\" class=\"ppcheckout\">
    			<td colspan=\"4\">",
               esc_html(get_option("total_text")),
-              print_payment_currency(
+              wpussc_print_payment_currency(
                   $final_total,
                   $paypal_symbol,
                   $decimal,
@@ -1157,7 +1158,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   $is_sandbox =
                       get_option("is_sandbox") == "1" ? "sandbox." : "";
 
-                  $language = __UP_detect_language();
+                  $language = wpussc_detect_language();
 
                   // checkout button default
                   $checkout_style = get_option("checkout_style");
@@ -1218,7 +1219,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   }
 
                   if ($use_affiliate_platform) {
-                      $output .= wp_cart_add_custom_field();
+                      $output .= wpussc_cart_add_custom_field();
                   }
 
                   // set the button
@@ -1323,7 +1324,7 @@ function wpussc_build_add_to_cart_form($name, $price, $shipping = "", $variation
 
     $html .=
         '<form method="post" class="wpus-cart-button-form ' .
-        esc_attr(sanitize_html_class(__UP_strtolower_utf8($name))) .
+        esc_attr(sanitize_html_class(wpussc_strtolower_utf8($name))) .
         '" action="">';
 
     if (get_option("display_quantity") == 1) {
@@ -1347,7 +1348,7 @@ function wpussc_build_add_to_cart_form($name, $price, $shipping = "", $variation
         $label = isset($variation["label"]) ? trim($variation["label"]) : "";
         $html .=
             '<label class="lv-label ' .
-            esc_attr(sanitize_html_class(__UP_strtolower_utf8($label))) .
+            esc_attr(sanitize_html_class(wpussc_strtolower_utf8($label))) .
             '">' .
             esc_html($label) .
             ' :</label><select class="sv-select variation' .
@@ -1369,7 +1370,7 @@ function wpussc_build_add_to_cart_form($name, $price, $shipping = "", $variation
     if ($price_spec !== false && !empty($price_spec["options"])) {
         $html .=
             '<label class="lp-label ' .
-            esc_attr(sanitize_html_class(__UP_strtolower_utf8($price_spec["label"]))) .
+            esc_attr(sanitize_html_class(wpussc_strtolower_utf8($price_spec["label"]))) .
             '">' .
             esc_html($price_spec["label"]) .
             ' :</label><select class="sp-select price" name="price">';
@@ -1393,7 +1394,7 @@ function wpussc_build_add_to_cart_form($name, $price, $shipping = "", $variation
     if ($shipping_spec !== false && !empty($shipping_spec["options"])) {
         $html .=
             '<label class="vs-label ' .
-            esc_attr(sanitize_html_class(__UP_strtolower_utf8($shipping_spec["label"]))) .
+            esc_attr(sanitize_html_class(wpussc_strtolower_utf8($shipping_spec["label"]))) .
             '">' .
             esc_html($shipping_spec["label"]) .
             ' :</label><select class="sv-select shipping" name="shipping">';
@@ -1446,7 +1447,7 @@ function wpussc_build_add_to_cart_form($name, $price, $shipping = "", $variation
  * @param string $content Post content.
  * @return string Content with the tags replaced.
  */
-function print_wp_cart_action($content)
+function wpussc_print_cart_action($content)
 {
     if (strpos((string) $content, "[wp_cart:") === false) {
         return $content;
@@ -1492,7 +1493,7 @@ function print_wp_cart_action($content)
  * @param string|int|float $shipping Shipping cost, or a "[Label|Name,5|Name,9]" shipping variation.
  * @return string Form HTML.
  */
-function print_wp_cart_button_for_product($name, $price, $shipping = 0)
+function wpussc_print_cart_button_for_product($name, $price, $shipping = 0)
 {
     return wpussc_build_add_to_cart_form($name, (string) $price, empty($shipping) ? "" : (string) $shipping);
 }
@@ -1532,19 +1533,19 @@ function wpussc_icon($icon)
  */
 
 // Register content filters to process cart shortcodes and display cart
-add_filter("the_content", "print_wp_cart_action", 11);
-add_filter("the_content", "shopping_cart_show");
+add_filter("the_content", "wpussc_print_cart_action", 11);
+add_filter("the_content", "wpussc_shopping_cart_show");
 
 // Register shortcodes for different cart display modes
-add_shortcode("show_wp_shopping_cart", "show_wpus_shopping_cart_handler");
-add_shortcode("show_wpus_shopping_cart", "show_wpus_shopping_cart_handler");
+add_shortcode("show_wp_shopping_cart", "wpussc_show_shopping_cart_handler");
+add_shortcode("show_wpus_shopping_cart", "wpussc_show_shopping_cart_handler");
 add_shortcode(
     "validate_wp_shopping_cart",
-    "validate_wpus_shopping_cart_handler"
+    "wpussc_validate_shopping_cart_handler"
 );
 add_shortcode(
     "validate_wpus_shopping_cart",
-    "validate_wpus_shopping_cart_handler"
+    "wpussc_validate_shopping_cart_handler"
 );
 add_shortcode(
     "always_show_wpus_shopping_cart",

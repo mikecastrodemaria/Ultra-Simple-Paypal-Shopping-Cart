@@ -107,7 +107,7 @@ class WPUSSC_Elementor_Price_Variation_Add_Cart_Widget extends \Elementor\Widget
 		if ($prices === '') {
 			return;
 		}
-		echo wp_kses(print_wp_cart_action('[wp_cart:' . $name . ':price:' . $prices . ':end]'), wpussc_allowed_html());
+		echo wp_kses(wpussc_print_cart_action('[wp_cart:' . $name . ':price:' . $prices . ':end]'), wpussc_allowed_html());
 	}
 
 	/**

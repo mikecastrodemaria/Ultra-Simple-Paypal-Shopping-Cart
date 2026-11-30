@@ -17,5 +17,5 @@ $wpussc_price = wpussc_tag_price(isset($attributes["productPrice"]) ? $attribute
 $wpussc_tag = "[wp_cart:" . $wpussc_name . ":price:" . $wpussc_price . ":end]";
 ?>
 <div <?php echo wp_kses_data(get_block_wrapper_attributes()); ?>>
-    <?php echo wp_kses(print_wp_cart_action($wpussc_tag), wpussc_allowed_html()); ?>
+    <?php echo wp_kses(wpussc_print_cart_action($wpussc_tag), wpussc_allowed_html()); ?>
 </div>

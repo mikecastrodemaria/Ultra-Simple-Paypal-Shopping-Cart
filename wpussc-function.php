@@ -29,7 +29,7 @@ if (!defined('ABSPATH')) {
  * @param string $str The string to encode
  * @return string The HTML-encoded string
  */
-function jasonwoof_enc_html($str)
+function wpussc_enc_html($str)
 {
 	// Replace ampersand first to avoid double-encoding
 	$str = str_replace('&', '&amp;', $str);
@@ -49,7 +49,7 @@ function jasonwoof_enc_html($str)
  * @param string $str The string to encode for attribute use
  * @return string The attribute-safe encoded string
  */
-function jasonwoof_enc_attr($str)
+function wpussc_enc_attr($str)
 {
 	// Replace ampersand with HTML entity
 	$str = str_replace('&', '&amp;', $str);
@@ -98,7 +98,7 @@ function jasonwoof_format_int_1($str)
  * @param mixed $val The price value to format (float, int, or string)
  * @return string|mixed The formatted price or original value if not numeric
  */
-function do_price($val)
+function wpussc_do_price($val)
 {
 	// Check if value is numeric (float or integer)
 	if (is_float($val) || is_int($val)) {
@@ -125,9 +125,9 @@ function do_price($val)
  * @param array $atts Shortcode attributes (unused)
  * @return string The shopping cart HTML output
  */
-function always_show_cart_handler($atts)
+function wpussc_always_show_cart_handler($atts)
 {
-	return print_wpus_shopping_cart();
+	return wpussc_print_shopping_cart();
 }
 
 /**
@@ -138,10 +138,10 @@ function always_show_cart_handler($atts)
  * 
  * @return string The shopping cart HTML or empty cart message
  */
-function show_wpus_shopping_cart_handler()
+function wpussc_show_shopping_cart_handler()
 {
 	// Ternary operator: show cart if not empty, otherwise show empty message
-	$output = (cart_not_empty()) ? print_wpus_shopping_cart("paypal") : get_the_empty_cart_content();
+	$output = (wpussc_cart_not_empty()) ? wpussc_print_shopping_cart("paypal") : wpussc_get_the_empty_cart_content();
 	return $output;
 }
 
@@ -153,10 +153,10 @@ function show_wpus_shopping_cart_handler()
  * 
  * @return string The shopping cart HTML in validation mode or empty cart message
  */
-function validate_wpus_shopping_cart_handler()
+function wpussc_validate_shopping_cart_handler()
 {
 	// Ternary operator: show validation cart if not empty, otherwise show empty message
-	$output = (cart_not_empty()) ? print_wpus_shopping_cart("validate") : get_the_empty_cart_content();
+	$output = (wpussc_cart_not_empty()) ? wpussc_print_shopping_cart("validate") : wpussc_get_the_empty_cart_content();
 	return $output;
 }
 
@@ -170,18 +170,18 @@ function validate_wpus_shopping_cart_handler()
  * @param string $content The content to process
  * @return string The processed content with cart placeholder replaced
  */
-function shopping_cart_show($content)
+function wpussc_shopping_cart_show($content)
 {
 	// Check if content contains the shopping cart placeholder comment
 	if (strpos($content, "<!--show-wp-shopping-cart-->") !== FALSE) {
 		// Only process if cart has items
-		if (cart_not_empty()) {
+		if (wpussc_cart_not_empty()) {
 			// Remove paragraph tags wrapping HTML comments using regex
 			$content = preg_replace('/<p>\s*<!--(.*)-->\s*<\/p>/i', "<!--$1-->", $content);
 			// Define the placeholder text to search for
 			$matchingText = '<!--show-wp-shopping-cart-->';
 			// Get the actual shopping cart HTML
-			$replacementText = print_wpus_shopping_cart();
+			$replacementText = wpussc_print_shopping_cart();
 			// Replace placeholder with actual cart
 			$content = str_replace($matchingText, $replacementText, $content);
 		}
@@ -197,7 +197,7 @@ function shopping_cart_show($content)
  * 
  * @return void
  */
-function reset_wp_cart()
+function wpussc_reset_cart()
 {
 	unset($_SESSION['ultraSimpleCart']);
 	unset($_SESSION['wpussc_discount_code']);
@@ -214,7 +214,7 @@ function reset_wp_cart()
  * @param string|int|float $pricestr The price value to convert
  * @return float The price as a non negative float
  */
-function get_the_price($pricestr)
+function wpussc_get_the_price($pricestr)
 {
 	if (is_int($pricestr) || is_float($pricestr)) {
 		return max(0.0, (float) $pricestr);
@@ -243,7 +243,7 @@ function get_the_price($pricestr)
  * @param string $namestr The original product name string to clean
  * @return string The cleaned and formatted product name
  */
-function get_the_name($namestr)
+function wpussc_get_the_name($namestr)
 {
 	$namestr = (string) $namestr;
 
@@ -270,7 +270,7 @@ function get_the_name($namestr)
  * 
  * @return string|null The empty cart HTML content or null if display is disabled
  */
-function get_the_empty_cart_content()
+function wpussc_get_the_empty_cart_content()
 {
 	// Initialize output variable (redundant check for empty state)
 	$output = (empty($output)) ? '' : $output;
@@ -321,7 +321,7 @@ function get_the_empty_cart_content()
  * 
  * @return string|null Hidden input HTML for affiliate tracking or null if no affiliate data
  */
-function wp_cart_add_custom_field()
+function wpussc_cart_add_custom_field()
 {
 	// Check if WP Affiliate Platform plugin is installed and active
 	if (function_exists('wp_aff_platform_install')) {
@@ -350,7 +350,7 @@ function wp_cart_add_custom_field()
 function wpusc_cart_item_qty()
 {
 	// Get the current number of items in cart
-	$itemInCart = cart_not_empty();
+	$itemInCart = wpussc_cart_not_empty();
 	// Get configurable text strings from WordPress options
 	$itemQtyString = get_option('item_qty_string');
 	$noItemInCartString = get_option('no_item_in_cart_string');
@@ -387,7 +387,7 @@ function wpusc_cart_item_qty()
  * @param string $defaultSymbolOrder Symbol position: "1" for prefix, "2" for suffix
  * @return string The formatted price with currency symbol
  */
-function print_payment_currency($price, $symbol, $decimal, $defaultSymbolOrder)
+function wpussc_print_payment_currency($price, $symbol, $decimal, $defaultSymbolOrder)
 {
 	// Ensure price is converted to float for consistent formatting
 	$price = floatval($price);
@@ -423,7 +423,7 @@ function print_payment_currency($price, $symbol, $decimal, $defaultSymbolOrder)
  * 
  * @return void Directly echoes HTML content
  */
-function wp_paypal_shopping_cart_widget_control()
+function wpussc_widget_control()
 {
 	// Display instructional message with internationalization support
 	echo "<p>" . esc_html__("Set the Plugin Settings from the Settings menu", "wp-ultra-simple-paypal-shopping-cart") . "</p>";
@@ -438,7 +438,7 @@ function wp_paypal_shopping_cart_widget_control()
  * 
  * @return void Registers widget with WordPress
  */
-function widget_wp_paypal_shopping_cart_init()
+function wpussc_widget_init()
 {
 	// Define widget configuration options
 	$widget_options = array(
@@ -447,10 +447,10 @@ function widget_wp_paypal_shopping_cart_init()
 	);
 
 	// Register the main widget with WordPress
-	wp_register_sidebar_widget('wp_paypal_shopping_cart_widgets', __("Ultra Simple PayPal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'show_wp_paypal_shopping_cart_widget', $widget_options);
+	wp_register_sidebar_widget('wp_paypal_shopping_cart_widgets', __("Ultra Simple PayPal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'wpussc_show_widget', $widget_options);
 
 	// Register the widget control interface
-	wp_register_widget_control('wp_paypal_shopping_cart_widgets', __("Ultra Simple PayPal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'wp_paypal_shopping_cart_widget_control');
+	wp_register_widget_control('wp_paypal_shopping_cart_widgets', __("Ultra Simple PayPal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'wpussc_widget_control');
 }
 
 /**
@@ -462,7 +462,7 @@ function widget_wp_paypal_shopping_cart_init()
  * 
  * @return int Number of items in the shopping cart (0 if empty)
  */
-function cart_not_empty()
+function wpussc_cart_not_empty()
 {
 	$count = 0;
 	// Check if cart session exists and is a valid array

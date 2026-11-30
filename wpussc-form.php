@@ -78,7 +78,7 @@ function wpussc_get_cart_summary()
 {
     $lines = array();
     foreach (wpussc_get_cart() as $item) {
-        $name = str_replace(')(', ' - ', get_the_name($item['name']));
+        $name = str_replace(')(', ' - ', wpussc_get_the_name($item['name']));
         $lines[] = (int) $item['quantity'] . ' x ' . $name;
     }
     return $lines;
@@ -311,7 +311,7 @@ function wpussc_form_settings_rows()
  */
 function wpussc_form_save_settings()
 {
-    // phpcs:disable WordPress.Security.NonceVerification.Missing -- verified by show_wp_cart_options_page().
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- verified by wpussc_show_options_page().
     foreach (array('wpus_form_include_email', 'wpus_form_include_phone', 'wpus_form_include_address', 'wpus_form_include_message') as $option) {
         update_option($option, empty($_POST[$option]) ? '' : '1');
     }

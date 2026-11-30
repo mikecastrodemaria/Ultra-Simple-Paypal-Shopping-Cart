@@ -137,7 +137,7 @@ function wpussc_validate_discount_code($code, $cart_total = null)
         $cart_total < floatval($discount->floor_price)
     ) {
         // Format the minimum price according to currency settings
-        $formatted_price = print_payment_currency(
+        $formatted_price = wpussc_print_payment_currency(
             $discount->floor_price,
             get_option("cart_currency_symbol"),
             ".",

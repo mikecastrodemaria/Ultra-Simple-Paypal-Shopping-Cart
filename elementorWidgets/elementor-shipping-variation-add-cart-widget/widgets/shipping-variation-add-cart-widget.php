@@ -130,7 +130,7 @@ class WPUSSC_Elementor_Shipping_Variation_Add_Cart_Widget extends \Elementor\Wid
 			return;
 		}
 		$shippings = wpussc_tag_priced_list(__('Shipping', 'wp-ultra-simple-paypal-shopping-cart'), $this->pairs(isset($settings['shippings']) ? $settings['shippings'] : array(), 'shipping', 'shipping_price'));
-		echo wp_kses(print_wp_cart_action('[wp_cart:' . $name . ':price:' . $prices . ($shippings !== '' ? ':shipping:' . $shippings : '') . ':end]'), wpussc_allowed_html());
+		echo wp_kses(wpussc_print_cart_action('[wp_cart:' . $name . ':price:' . $prices . ($shippings !== '' ? ':shipping:' . $shippings : '') . ':end]'), wpussc_allowed_html());
 	}
 
 	/**

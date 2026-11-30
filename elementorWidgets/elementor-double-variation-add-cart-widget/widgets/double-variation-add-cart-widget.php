@@ -133,7 +133,7 @@ class WPUSSC_Elementor_Double_Variation_Add_Cart_Widget extends \Elementor\Widge
 		$price = wpussc_tag_price($settings['product_price']);
 		$var1 = wpussc_tag_variation(1, isset($settings['first_variation_name']) ? $settings['first_variation_name'] : '', $this->column(isset($settings['first_variations']) ? $settings['first_variations'] : array(), 'variation'));
 		$var2 = wpussc_tag_variation(2, isset($settings['second_variation_name']) ? $settings['second_variation_name'] : '', $this->column(isset($settings['second_variations']) ? $settings['second_variations'] : array(), 'variation'));
-		echo wp_kses(print_wp_cart_action('[wp_cart:' . $name . ':price:' . $price . $var1 . $var2 . ':end]'), wpussc_allowed_html());
+		echo wp_kses(wpussc_print_cart_action('[wp_cart:' . $name . ':price:' . $price . $var1 . $var2 . ':end]'), wpussc_allowed_html());
 	}
 
 	/**
