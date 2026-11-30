@@ -1577,3 +1577,159 @@ msgstr "Si vous indiquez une adresse e-mail, le formulaire y sera envoyé à cha
 
 msgid "Activity"
 msgstr "Activité"
+
+msgid "Add a product"
+msgstr "Ajouter un produit"
+
+msgid "Ultra simple Cart: add a product"
+msgstr "Ultra simple Cart : ajouter un produit"
+
+msgid "Enter the e-mail address of your PayPal account."
+msgstr "Saisissez l'adresse e-mail de votre compte PayPal."
+
+msgid "Give your product a name."
+msgstr "Donnez un nom à votre produit."
+
+msgid "Enter the price as a number, for example 12.50."
+msgstr "Saisissez le prix sous forme de nombre, par exemple 12,50."
+
+msgid "Enter the shipping cost as a number, or leave it empty."
+msgstr "Saisissez les frais de port sous forme de nombre, ou laissez vide."
+
+msgid "With a price per choice, write each line as \"Choice = price\", for example \"Large = 15\"."
+msgstr "Avec un prix par choix, écrivez chaque ligne sous la forme « Choix = prix », par exemple « Grand = 15 »."
+
+msgid "A list needs both a name and at least one choice. Leave both empty if you do not need the list."
+msgstr "Une liste a besoin d'un nom et d'au moins un choix. Laissez les deux vides si vous n'avez pas besoin de la liste."
+
+msgid "Cart"
+msgstr "Panier"
+
+msgid "Your product page is online."
+msgstr "Votre page produit est en ligne."
+
+msgid "Your product page is saved as a draft: nobody sees it until you publish it."
+msgstr "Votre page produit est enregistrée comme brouillon : personne ne la voit tant que vous ne la publiez pas."
+
+msgid "Edit the page (add a photo, a longer text)"
+msgstr "Modifier la page (ajouter une photo, un texte plus long)"
+
+msgid "See the page"
+msgstr "Voir la page"
+
+msgid "Add another product"
+msgstr "Ajouter un autre produit"
+
+msgid "Next step: make a test purchase, then check that the payment shows up in the \"Activity\" tab of the settings."
+msgstr "Étape suivante : faites un achat de test, puis vérifiez que le paiement apparaît dans l'onglet « Activité » des paramètres."
+
+msgid "Open the \"Activity\" tab"
+msgstr "Ouvrir l'onglet « Activité »"
+
+msgid "Your PayPal account"
+msgstr "Votre compte PayPal"
+
+msgid "Your product"
+msgstr "Votre produit"
+
+msgid "Choices for the customer (optional)"
+msgstr "Choix proposés au client (facultatif)"
+
+msgid "Check and create the page"
+msgstr "Vérifier et créer la page"
+
+msgid "Step %1$d of %2$d"
+msgstr "Étape %1$d sur %2$d"
+
+msgid "The address you use to log in to PayPal. Payments are sent to this account."
+msgstr "L'adresse que vous utilisez pour vous connecter à PayPal. Les paiements sont envoyés sur ce compte."
+
+msgid "Mode"
+msgstr "Mode"
+
+msgid "Test: no real money moves (needs a PayPal sandbox account)"
+msgstr "Test : aucun argent réel ne circule (nécessite un compte sandbox PayPal)"
+
+msgid "Live: real payments"
+msgstr "Production : paiements réels"
+
+msgid "Product name"
+msgstr "Nom du produit"
+
+msgid "It becomes the title of the page and the name shown in the cart and in PayPal."
+msgstr "Il devient le titre de la page et le nom affiché dans le panier et dans PayPal."
+
+msgid "Shipping cost"
+msgstr "Frais de port"
+
+msgid "Leave empty for a download, a service or free shipping."
+msgstr "Laissez vide pour un téléchargement, un service ou une livraison gratuite."
+
+msgid "Short description"
+msgstr "Description courte"
+
+msgid "Optional. You can add photos and more text later, in the page editor."
+msgstr "Facultatif. Vous pourrez ajouter des photos et du texte plus tard, dans l'éditeur de page."
+
+msgid "A drop-down list lets the customer choose, for example a size or a colour. Skip this step if your product has no choice."
+msgstr "Une liste déroulante permet au client de choisir, par exemple une taille ou une couleur. Passez cette étape si votre produit n'a pas de choix."
+
+msgid "First list: name"
+msgstr "Première liste : nom"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "First list: choices"
+msgstr "Première liste : choix"
+
+msgid "One choice per line."
+msgstr "Un choix par ligne."
+
+msgid "Each choice has its own price"
+msgstr "Chaque choix a son propre prix"
+
+msgid "In that case write each line as \"Choice = price\", for example \"Large = 15\". These prices replace the price of the previous step."
+msgstr "Dans ce cas, écrivez chaque ligne sous la forme « Choix = prix », par exemple « Grand = 15 ». Ces prix remplacent celui de l'étape précédente."
+
+msgid "Second list: name"
+msgstr "Seconde liste : nom"
+
+msgid "Colour"
+msgstr "Couleur"
+
+msgid "Second list: choices"
+msgstr "Seconde liste : choix"
+
+msgid "This is the tag the page will contain. You can copy it into any other page or post to sell the same product there."
+msgstr "Voici la balise que la page contiendra. Vous pouvez la copier dans n'importe quelle autre page ou article pour y vendre le même produit."
+
+msgid "Product page"
+msgstr "Page produit"
+
+msgid "Save it as a draft, I will publish it after a look"
+msgstr "L'enregistrer comme brouillon, je la publierai après l'avoir relue"
+
+msgid "Put it online now"
+msgstr "La mettre en ligne maintenant"
+
+msgid "Cart page"
+msgstr "Page panier"
+
+msgid "Also create the \"Cart\" page, where customers review their order and pay with PayPal"
+msgstr "Créer aussi la page « Panier », où les clients vérifient leur commande et paient avec PayPal"
+
+msgid "Create the page"
+msgstr "Créer la page"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Start over"
+msgstr "Recommencer"
+
+msgid "A few questions, and your product page is created with its \"Add to cart\" button."
+msgstr "Quelques questions, et votre page produit est créée avec son bouton « Ajouter au panier »."

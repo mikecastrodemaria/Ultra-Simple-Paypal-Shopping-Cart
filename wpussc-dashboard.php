@@ -546,6 +546,11 @@ function wpussc_render_activity_tab()
             <div class="notice notice-info inline"><p><?php echo esc_html($notices[$notice]); ?></p></div>
         <?php endif; ?>
 
+        <p>
+            <a class="button button-primary button-hero" href="<?php echo esc_url(wpussc_wizard_url()); ?>"><?php esc_html_e('Add a product', 'wp-ultra-simple-paypal-shopping-cart'); ?></a><br>
+            <?php esc_html_e('A few questions, and your product page is created with its "Add to cart" button.', 'wp-ultra-simple-paypal-shopping-cart'); ?>
+        </p>
+
         <h2><?php esc_html_e('Getting started', 'wp-ultra-simple-paypal-shopping-cart'); ?></h2>
         <ul class="wpussc-checklist">
             <?php foreach (wpussc_get_checklist() as $item) : ?>

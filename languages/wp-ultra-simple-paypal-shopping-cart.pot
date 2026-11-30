@@ -1476,3 +1476,159 @@ msgstr ""
 
 msgid "Activity"
 msgstr ""
+
+msgid "Add a product"
+msgstr ""
+
+msgid "Ultra simple Cart: add a product"
+msgstr ""
+
+msgid "Enter the e-mail address of your PayPal account."
+msgstr ""
+
+msgid "Give your product a name."
+msgstr ""
+
+msgid "Enter the price as a number, for example 12.50."
+msgstr ""
+
+msgid "Enter the shipping cost as a number, or leave it empty."
+msgstr ""
+
+msgid "With a price per choice, write each line as \"Choice = price\", for example \"Large = 15\"."
+msgstr ""
+
+msgid "A list needs both a name and at least one choice. Leave both empty if you do not need the list."
+msgstr ""
+
+msgid "Cart"
+msgstr ""
+
+msgid "Your product page is online."
+msgstr ""
+
+msgid "Your product page is saved as a draft: nobody sees it until you publish it."
+msgstr ""
+
+msgid "Edit the page (add a photo, a longer text)"
+msgstr ""
+
+msgid "See the page"
+msgstr ""
+
+msgid "Add another product"
+msgstr ""
+
+msgid "Next step: make a test purchase, then check that the payment shows up in the \"Activity\" tab of the settings."
+msgstr ""
+
+msgid "Open the \"Activity\" tab"
+msgstr ""
+
+msgid "Your PayPal account"
+msgstr ""
+
+msgid "Your product"
+msgstr ""
+
+msgid "Choices for the customer (optional)"
+msgstr ""
+
+msgid "Check and create the page"
+msgstr ""
+
+msgid "Step %1$d of %2$d"
+msgstr ""
+
+msgid "The address you use to log in to PayPal. Payments are sent to this account."
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "Test: no real money moves (needs a PayPal sandbox account)"
+msgstr ""
+
+msgid "Live: real payments"
+msgstr ""
+
+msgid "Product name"
+msgstr ""
+
+msgid "It becomes the title of the page and the name shown in the cart and in PayPal."
+msgstr ""
+
+msgid "Shipping cost"
+msgstr ""
+
+msgid "Leave empty for a download, a service or free shipping."
+msgstr ""
+
+msgid "Short description"
+msgstr ""
+
+msgid "Optional. You can add photos and more text later, in the page editor."
+msgstr ""
+
+msgid "A drop-down list lets the customer choose, for example a size or a colour. Skip this step if your product has no choice."
+msgstr ""
+
+msgid "First list: name"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "First list: choices"
+msgstr ""
+
+msgid "One choice per line."
+msgstr ""
+
+msgid "Each choice has its own price"
+msgstr ""
+
+msgid "In that case write each line as \"Choice = price\", for example \"Large = 15\". These prices replace the price of the previous step."
+msgstr ""
+
+msgid "Second list: name"
+msgstr ""
+
+msgid "Colour"
+msgstr ""
+
+msgid "Second list: choices"
+msgstr ""
+
+msgid "This is the tag the page will contain. You can copy it into any other page or post to sell the same product there."
+msgstr ""
+
+msgid "Product page"
+msgstr ""
+
+msgid "Save it as a draft, I will publish it after a look"
+msgstr ""
+
+msgid "Put it online now"
+msgstr ""
+
+msgid "Cart page"
+msgstr ""
+
+msgid "Also create the \"Cart\" page, where customers review their order and pay with PayPal"
+msgstr ""
+
+msgid "Create the page"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Start over"
+msgstr ""
+
+msgid "A few questions, and your product page is created with its \"Add to cart\" button."
+msgstr ""

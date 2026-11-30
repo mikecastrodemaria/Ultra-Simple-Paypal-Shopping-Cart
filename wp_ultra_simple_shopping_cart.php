@@ -94,6 +94,7 @@ function wuspsc_settings_link($links)
 
     // Add settings link to the beginning of the links array
     array_unshift($links, $settings_link);
+    array_unshift($links, '<a href="' . esc_url(wpussc_wizard_url()) . '">' . esc_html__("Add a product", "wp-ultra-simple-paypal-shopping-cart") . "</a>");
     return $links;
 }
 
@@ -158,6 +159,7 @@ require "wpussc-discount.php";    // Discount code functionality
 require "wpussc-form.php";        // Customer details form (3 steps checkout)
 require "paypal.php";             // PayPal IPN listener
 require "wpussc-dashboard.php";   // "Activity" tab: checklist, payment journal, contacts, privacy
+require "wpussc-wizard.php";      // Product wizard
 require "wpussc-deprecated.php"; // Deprecated function names (aliases)
 
 /**
