@@ -1,8 +1,13 @@
 <?php
 /*
-Supersonique Studio WP Functions
+Ultra Prod WP Functions
 Version: v1
 */
+// Prevent direct access to this file
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 /*
 	This program is free software; you can redistribute it
 	under the terms of the GNU General Public License version 2,
@@ -219,20 +224,15 @@ if (!function_exists('__UP_strtolower_utf8')) {
 }
 
 if (!function_exists('__UP_detect_language')) {
+	/**
+	 * Returns the locale used for PayPal assets, limited to the supported ones.
+	 *
+	 * @return string One of fr_FR, de_DE, es_ES, it_IT, en_US.
+	 */
 	function __UP_detect_language()
 	{
-		$langcode = explode(";", $_SERVER['HTTP_ACCEPT_LANGUAGE']);
-		$langcode = explode(",", $langcode['0']);
-		if (
-			$langcode['0'] != "fr_FR" ||
-			$langcode['0'] != "de_DE" ||
-			$langcode['0'] != "es_ES" ||
-			$langcode['0'] != "it_IT"
-		) {
-			return "en_US";
-		} else {
-			return str_replace("-", "_", $langcode['0']);
-		}
+		$locale = function_exists('determine_locale') ? determine_locale() : get_locale();
+		return in_array($locale, array('fr_FR', 'de_DE', 'es_ES', 'it_IT'), true) ? $locale : 'en_US';
 	}
 }
 

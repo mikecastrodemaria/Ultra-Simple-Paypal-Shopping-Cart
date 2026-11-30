@@ -1,303 +1,366 @@
 <?php
 /**
-Supersonique Studio WPUSSC Admin Options
-Version: v1.3
-*/
+ * PayPal IPN (Instant Payment Notification) listener.
+ *
+ * PayPal calls the site back after a payment. The notification is checked with
+ * PayPal, then compared with the order this site registered when the checkout
+ * button was displayed (amount, currency and receiver). The listener runs inside
+ * WordPress through the "?wpussc_ipn=1" URL: this file is never requested directly.
+ *
+ * @package WP_Ultra_Simple_PayPal_Shopping_Cart
+ */
 
-$debug_log = uniqid('ipn_')."_debug.log";
-//$debug_log = "ipn_handle_debug.log"; // Debug log file name
+// Prevent direct access to this file.
+if (!defined('ABSPATH')) {
+    exit;
+}
 
-class paypal_ipn_handler 
+/**
+ * Returns the URL PayPal must notify.
+ *
+ * @since 6.0.0
+ * @return string
+ */
+function wpussc_get_ipn_url()
 {
+    return add_query_arg('wpussc_ipn', '1', home_url('/'));
+}
 
-   var $last_error;                 // holds the last error encountered
-   var $ipn_log;                    // bool: log IPN results to text file?
-   var $ipn_log_file;               // filename of the IPN log
-   var $ipn_response;               // holds the IPN response from paypal
-   var $ipn_data = array();         // array contains the POST values for IPN
-   var $fields = array();           // array holds the fields to submit to paypal
+/**
+ * Remembers the order about to be sent to PayPal and returns the hidden field
+ * carrying its reference. The IPN listener uses it to check the paid amount.
+ *
+ * @since 6.0.0
+ * @param float  $total         Expected total, shipping, tax and discount included.
+ * @param string $currency      Currency code.
+ * @param string $discount_code Discount code applied to the order, "" when none.
+ * @return string HTML of the hidden "invoice" field, "" when the order could not be stored.
+ */
+function wpussc_register_pending_order($total, $currency, $discount_code = '')
+{
+    $order = array(
+        'total'    => round((float) $total, 2),
+        'currency' => (string) $currency,
+        'discount' => (string) $discount_code,
+    );
+    $fingerprint = md5(wp_json_encode($order));
 
-   	function paypal_ipn_handler()
-   	{
-        $this->paypal_url = 'https://www.paypal.com/cgi-bin/webscr';
-      	$this->last_error = '';
-      	$this->ipn_log_file = $this->debug_log; //'ipn_handle_debug.log';
-      	$this->ipn_response = '';
+    // One reference per cart state: the database is only written when the cart changes.
+    if (
+        empty($_SESSION['wpussc_order']['id']) ||
+        empty($_SESSION['wpussc_order']['fingerprint']) ||
+        $_SESSION['wpussc_order']['fingerprint'] !== $fingerprint
+    ) {
+        if (!empty($_SESSION['wpussc_order']['id'])) {
+            // The cart changed: the previous reference is obsolete.
+            delete_transient('wpussc_order_' . sanitize_key($_SESSION['wpussc_order']['id']));
+        }
+        $reference = 'wpussc-' . strtolower(wp_generate_password(20, false));
+        if (!set_transient('wpussc_order_' . $reference, $order, 2 * DAY_IN_SECONDS)) {
+            return '';
+        }
+        $_SESSION['wpussc_order'] = array(
+            'id'          => $reference,
+            'fingerprint' => $fingerprint,
+        );
     }
 
-   	function validate_and_dispatch_product()
-	{
-		// Check Product Name , Price , Currency , Receivers email ,
-		global $products,$currency,$paypal_email;
-
-		$transaction_type = $this->ipn_data['txn_type'];
-		$transaction_subject = $this->ipn_data['transaction_subject'];
-		if ($transaction_type == "cart")
-		{
-			$this->debug_log('Transaction Type: Shopping Cart',true);
-			// Cart Items
-			$num_cart_items = $this->ipn_data['num_cart_items'];
-			$this->debug_log('Number of Cart Items: '.$num_cart_items,true);
-
-			$i = 1;
-			$cart_items = array();
-			while($i < $num_cart_items+1)
-			{
-				$item_number = $this->ipn_data['item_number' . $i];
-				$item_name = $this->ipn_data['item_name' . $i];
-				$quantity = $this->ipn_data['quantity' . $i];
-				$mc_gross = $this->ipn_data['mc_gross_' . $i];
-				$mc_currency = $this->ipn_data['mc_currency'];
-
-				$current_item = array(
-									   'item_number' => $item_number,
-									   'item_name' => $item_name,
-									   'quantity' => $quantity,
-									   'mc_gross' => $mc_gross,
-									   'mc_currency' => $mc_currency,
-									  );
-
-				array_push($cart_items, $current_item);
-				$i++;
-			}
-		}
-		else
-		{
-			$cart_items = array();
-			$this->debug_log('Transaction Type: Buy Now',true);
-			$item_number = $this->ipn_data['item_number'];
-			$item_name = $this->ipn_data['item_name'];
-			$quantity = $this->ipn_data['quantity'];
-			$mc_gross = $this->ipn_data['mc_gross'];
-			$mc_currency = $this->ipn_data['mc_currency'];
-
-			$current_item = array(
-									   'item_number' => $item_number,
-									   'item_name' => $item_name,
-									   'quantity' => $quantity,
-									   'mc_gross' => $mc_gross,
-									   'mc_currency' => $mc_currency,
-									  );
-
-			array_push($cart_items, $current_item);
-		}
-
-	    $product_id_array = Array();
-	    $product_name_array = Array();
-	    $product_price_array = Array();
-	    $attachments_array = Array();
-	    $download_link_array = Array();
-        
-        $payment_currency = get_option('cart_payment_currency');
-        
-		foreach ($cart_items as $current_cart_item)
-		{
-			$cart_item_data_num = $current_cart_item['item_number'];
-			$cart_item_data_name = $current_cart_item['item_name'];
-			$cart_item_data_quantity = $current_cart_item['quantity'];
-			$cart_item_data_total = $current_cart_item['mc_gross'];
-			$cart_item_data_currency = $current_cart_item['mc_currency'];
-
-			$this->debug_log('Item Number: '.$cart_item_data_num,true);
-			$this->debug_log('Item Name: '.$cart_item_data_name,true);
-			$this->debug_log('Item Quantity: '.$cart_item_data_quantity,true);
-			$this->debug_log('Item Total: '.$cart_item_data_total,true);
-			$this->debug_log('Item Currency: '.$cart_item_data_currency,true);
-
-			// Compare the values
-			if ($payment_currency != $cart_item_data_currency)
-			{
-		    	$this->debug_log('Invalid Product Currency : '.$payment_currency,false);
-         		return false;
-			}
-		}
-        
-        $this->debug_log('Updating Affiliate Database Table with Sales Data if Using the WP Affiliate Platform Plugin.',true);       
-        
-        if (function_exists('wp_aff_platform_install'))
-        {
-        	$this->debug_log('WP Affiliate Platform is installed, registering sale...',true);
-        	$referrer = $this->ipn_data['custom'];
-			$sale_amount = $this->ipn_data['mc_gross'];
-			if (!empty($referrer))
-			{								    	
-				$clientdate = (date ("Y-m-d"));
-				$clienttime	= (date ("H:i:s"));
-				    	
-				global $wpdb;
-				$affiliates_table_name = $wpdb->prefix . "affiliates_tbl";
-				$aff_sales_table = $wpdb->prefix . "affiliates_sales_tbl";
-				$wp_aff_affiliates_db = $wpdb->get_row("SELECT * FROM $affiliates_table_name WHERE refid = '$referrer'", OBJECT);
-				$commission_level = $wp_aff_affiliates_db->commissionlevel;
-		
-				$commission_amount = ($sale_amount*$commission_level)/100;				
-									
-				$updatedb = "INSERT INTO $aff_sales_table VALUES ('$referrer','$clientdate','$clienttime','','','$commission_amount','$sale_amount')";
-				$results = $wpdb->query($updatedb);					
-		
-				$message = 'The sale has been registered in the WP Affiliates Platform Database for referrer: '.$referrer.' with amount: '.$commission_amount;
-				$this->debug_log($message,true);				
-			}
-		    else
-		    {
-		    	$this->debug_log('No Referrer Found. This is not an affiliate sale',true);
-		    }			
-        }
-		else
-		{
-			$this->debug_log('Not Using the WP Affiliate Platform Plugin.',true);
-		}        
-        
-	    return true;
-   	}
-	
-   function validate_ipn() {
-
-      // parse the paypal URL
-      $url_parsed=parse_url($this->paypal_url);
-
-      // generate the post string from the _POST vars aswell as load the _POST vars into an arry
-      $post_string = '';
-      foreach ($_POST as $field=>$value) {
-		  $field = esc_attr($field);
-		  $value = esc_html($value);
-         $this->ipn_data["$field"] = $value;
-         $post_string .= $field.'='.urlencode(stripslashes($value)).'&';
-      }
-
-      $this->post_string = $post_string;
-      $this->debug_log('Post string : '. $this->post_string,true);
-
-      $post_string.="cmd=_notify-validate"; // append ipn command
-
-      // open the connection to paypal
-      $fp = fsockopen($url_parsed['host'],"80",$err_num,$err_str,30);
-      if(!$fp)
-      {
-         // could not open the connection.  If loggin is on, the error message
-         // will be in the log.
-         $this->debug_log('Connection to '.$url_parsed['host']." failed.fsockopen error no. $errnum: $errstr",false);
-         return false;
-
-      }
-      else
-      {
-         // Post the data back to paypal
-         fputs($fp, "POST $url_parsed[path] HTTP/1.1\r\n");
-         fputs($fp, "Host: $url_parsed[host]\r\n");
-         fputs($fp, "Content-type: application/x-www-form-urlencoded\r\n");
-         fputs($fp, "Content-length: ".strlen($post_string)."\r\n");
-         fputs($fp, "Connection: close\r\n\r\n");
-         fputs($fp, $post_string . "\r\n\r\n");
-
-         // loop through the response from the server and append to variable
-         while(!feof($fp)) {
-            $this->ipn_response .= fgets($fp, 1024);
-         }
-
-         fclose($fp); // close connection
-
-         $this->debug_log('Connection to '.$url_parsed['host'].' successfuly completed.',true);
-      }
-
-      if (eregi("VERIFIED",$this->ipn_response))
-      {
-         // Valid IPN transaction.
-         $this->debug_log('IPN successfully verified.',true);
-         return true;
-
-      }
-      else
-      {
-         // Invalid IPN transaction.  Check the log for details.
-         $this->debug_log('IPN validation failed.',false);
-         return false;
-      }
-   }
-
-   function log_ipn_results($success)
-   {
-      if (!$this->ipn_log) return;  // is logging turned off?
-
-      // Timestamp
-      $text = '['.date('m/d/Y g:i A').'] - ';
-
-      // Success or failure being logged?
-      if ($success) $text .= "SUCCESS!\n";
-      else $text .= 'FAIL: '.$this->last_error."\n";
-
-      // Log the POST variables
-      $text .= "IPN POST Vars from Paypal:\n";
-      foreach ($this->ipn_data as $key=>$value) {
-         $text .= "$key=$value, ";
-      }
-
-      // Log the response from the paypal server
-      $text .= "\nIPN Response from Paypal Server:\n ".$this->ipn_response;
-
-      // Write to log
-      $fp=fopen($this->ipn_log_file,'a');
-      fwrite($fp, $text . "\n\n");
-
-      fclose($fp);  // close file
-   }
-
-   function debug_log($message,$success,$end=false)
-   {
-
-   	  if (!$this->ipn_log) return;  // is logging turned off?
-
-      // Timestamp
-      $text = '['.date('m/d/Y g:i A').'] - '.(($success)?'SUCCESS :':'FAILURE :').$message. "\n";
-
-      if ($end) {
-      	$text .= "\n------------------------------------------------------------------\n\n";
-      }
-
-      // Write to log
-      $fp=fopen($this->ipn_log_file,'a');
-      fwrite($fp, $text );
-      fclose($fp);  // close file
-   }
+    return '<input type="hidden" name="invoice" value="' . esc_attr(sanitize_key($_SESSION['wpussc_order']['id'])) . '" >';
 }
 
-// Start of IPN handling (script execution)
-$debug_enabled = false; 
-$debug_enabled = (!empty(get_option('wp_cart_enable_debug')))? get_option('wp_cart_enable_debug') : false;
-
-$sandbox = false;
-$sandbox = (!empty(get_option('is_sandbox')))? get_option('is_sandbox') : false;
-
-// rename previous debug file if exist 
-if (file_exists("ipn_handle_debug.log") && is_writable("ipn_handle_debug.log") ) rename("ipn_handle_debug.log",uniqid('ipn_')."_debug.log");
-
-if ($debug_enabled)
+/**
+ * Checks and processes PayPal notifications.
+ */
+class WPUSSC_PayPal_IPN
 {
+    /** @var string PayPal endpoint used to verify the notification. */
+    private $paypal_url = 'https://ipnpb.paypal.com/cgi-bin/webscr';
 
-	$ipn_handler_instance = new paypal_ipn_handler();
+    /** @var bool Whether the debug log is enabled. */
+    private $log_enabled = false;
 
-	echo 'Debug is enabled. Check the ' . esc_html( $debug_log ) . ' file from plugin folder for debug output.';
-	$ipn_handler_instance->ipn_log = true;
-	$ipn_handler_instance->ipn_log_file = $debug_log;
+    /** @var array Sanitized notification fields. */
+    private $data = array();
 
-	if ($sandbox) // Enable sandbox testing
-	{
-		$ipn_handler_instance->paypal_url = 'https://www.sandbox.paypal.com/cgi-bin/webscr';
-	}
+    /**
+     * @param bool $sandbox Use the PayPal sandbox.
+     * @param bool $log     Write a debug log.
+     */
+    public function __construct($sandbox = false, $log = false)
+    {
+        if ($sandbox) {
+            $this->paypal_url = 'https://ipnpb.sandbox.paypal.com/cgi-bin/webscr';
+        }
+        $this->log_enabled = (bool) $log;
+    }
 
-	$ipn_handler_instance->debug_log('Paypal Class Initiated by '.$_SERVER['REMOTE_ADDR'],true);
+    /**
+     * Appends a line to the debug log, stored in a protected uploads sub-folder.
+     *
+     * @param string $message Message.
+     * @param bool   $success Whether the message reports a success.
+     * @return void
+     */
+    public function log($message, $success = true)
+    {
+        if (!$this->log_enabled) {
+            return;
+        }
+        $uploads = wp_get_upload_dir();
+        $dir = trailingslashit($uploads['basedir']) . 'wpussc-logs';
+        if (!is_dir($dir)) {
+            wp_mkdir_p($dir);
+        }
+        if (!file_exists($dir . '/.htaccess')) {
+            file_put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n");
+            file_put_contents($dir . '/index.php', "<?php\n// Silence is golden.\n");
+        }
+        // The file name is not guessable, for servers that ignore .htaccess files.
+        $file = $dir . '/ipn-' . substr(hash_hmac('sha256', 'wpussc-ipn-log', wp_salt('auth')), 0, 20) . '.log';
+        $line = sprintf("[%s] [%s] %s\n", current_time('mysql'), $success ? 'SUCCESS' : 'ERROR', $message);
+        file_put_contents($file, $line, FILE_APPEND | LOCK_EX);
+    }
 
-	// Validate the IPN
-	if ($ipn_handler_instance->validate_ipn())
-	{
-		$ipn_handler_instance->debug_log('Creating prodcut Information to send.',true);
+    /**
+     * Asks PayPal whether the notification is genuine.
+     *
+     * @return bool
+     */
+    public function verify()
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- server to server call from PayPal, authenticated by the verification request below.
+        if (empty($_POST)) {
+            $this->log('No POST data received.', false);
+            return false;
+        }
 
-		if(!$ipn_handler_instance->validate_and_dispatch_product())
-		{
-			$ipn_handler_instance->debug_log('IPN product validation failed.',false);
-		}
-	}
-	$ipn_handler_instance->debug_log('Paypal class finished.',true,true);
+        $body = array('cmd' => '_notify-validate');
+        foreach (wp_unslash($_POST) as $field => $value) {
+            if (!is_scalar($value)) {
+                continue;
+            }
+            // PayPal expects its own values back, untouched.
+            $body[(string) $field] = (string) $value;
+            $this->data[sanitize_key($field)] = sanitize_text_field((string) $value);
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+        $response = wp_remote_post(
+            $this->paypal_url,
+            array(
+                'timeout'     => 30,
+                'httpversion' => '1.1',
+                'user-agent'  => 'WPUSSC/' . WUSPSC_VERSION,
+                'body'        => $body,
+                'sslverify'   => true,
+            )
+        );
+
+        if (is_wp_error($response)) {
+            $this->log('Connection to PayPal failed: ' . $response->get_error_message(), false);
+            return false;
+        }
+
+        if (trim(wp_remote_retrieve_body($response)) === 'VERIFIED') {
+            $this->log('IPN verified by PayPal.');
+            return true;
+        }
+
+        $this->log('IPN refused by PayPal.', false);
+        return false;
+    }
+
+    /**
+     * Returns a notification field.
+     *
+     * @param string $key Field name.
+     * @return string
+     */
+    private function get($key)
+    {
+        return isset($this->data[$key]) ? $this->data[$key] : '';
+    }
+
+    /**
+     * Compares the verified notification with the order registered by this site.
+     *
+     * @return bool True when the payment matches the order.
+     */
+    public function process()
+    {
+        $txn_id = $this->get('txn_id');
+        $status = $this->get('payment_status');
+        $this->log(sprintf('Transaction %s, status %s, gross %s %s.', $txn_id, $status, $this->get('mc_gross'), $this->get('mc_currency')));
+
+        if ($status !== 'Completed') {
+            // Pending, refunded, reversed...: nothing to validate yet.
+            return false;
+        }
+
+        // Each transaction is processed once, PayPal may repeat a notification.
+        if ($txn_id !== '' && get_transient('wpussc_txn_' . md5($txn_id))) {
+            $this->log('Transaction already processed.');
+            return true;
+        }
+
+        $problems = array();
+
+        $expected_receiver = strtolower(trim((string) get_option('cart_paypal_email')));
+        $receivers = array(strtolower($this->get('receiver_email')), strtolower($this->get('business')));
+        if ($expected_receiver !== '' && !in_array($expected_receiver, $receivers, true)) {
+            $problems[] = sprintf('payment received by %s instead of %s', $this->get('receiver_email'), $expected_receiver);
+        }
+
+        $reference = $this->get('invoice');
+        $order = preg_match('/^wpussc-[a-z0-9]{20}$/', $reference) ? get_transient('wpussc_order_' . $reference) : false;
+
+        if (!is_array($order)) {
+            $problems[] = 'no matching order registered by this site';
+        } else {
+            if (strtoupper($order['currency']) !== strtoupper($this->get('mc_currency'))) {
+                $problems[] = sprintf('currency %s instead of %s', $this->get('mc_currency'), $order['currency']);
+            }
+            // Only an underpayment is suspicious: PayPal may add shipping or tax set in the merchant profile.
+            if ((float) $this->get('mc_gross') < (float) $order['total'] - 0.05) {
+                $problems[] = sprintf('amount paid %s instead of %s', $this->get('mc_gross'), number_format((float) $order['total'], 2, '.', ''));
+            }
+        }
+
+        if (!empty($problems)) {
+            $this->log('Payment mismatch: ' . implode('; ', $problems), false);
+            $this->alert($problems);
+            /**
+             * Fires when a verified PayPal payment does not match the order registered by the site.
+             *
+             * @since 6.0.0
+             * @param array $data     Notification fields.
+             * @param array $problems Human readable list of differences.
+             */
+            do_action('wpussc_payment_mismatch', $this->data, $problems);
+            return false;
+        }
+
+        set_transient('wpussc_txn_' . md5($txn_id), 1, 30 * DAY_IN_SECONDS);
+        delete_transient('wpussc_order_' . $reference);
+
+        if (!empty($order['discount']) && function_exists('wpussc_increment_discount_usage')) {
+            wpussc_increment_discount_usage($order['discount']);
+        }
+
+        $this->register_affiliate_sale();
+        $this->log('Payment matches the registered order.');
+
+        /**
+         * Fires when a verified PayPal payment matches the order registered by the site.
+         *
+         * @since 6.0.0
+         * @param array $data  Notification fields.
+         * @param array $order Registered order (total, currency, discount).
+         */
+        do_action('wpussc_payment_verified', $this->data, $order);
+        return true;
+    }
+
+    /**
+     * Warns the site administrator about a payment that does not match its order.
+     *
+     * @param array $problems Human readable list of differences.
+     * @return void
+     */
+    private function alert($problems)
+    {
+        /**
+         * Filters whether an e-mail is sent when a payment does not match its order.
+         *
+         * @since 6.0.0
+         * @param bool $send Default true.
+         */
+        if (!apply_filters('wpussc_send_mismatch_alert', true)) {
+            return;
+        }
+        $message = sprintf(
+            /* translators: 1: PayPal transaction ID, 2: list of differences. */
+            __("A PayPal payment does not match the order registered by your site. Check it in your PayPal account before shipping.\n\nTransaction: %1\$s\nDifferences: %2\$s", 'wp-ultra-simple-paypal-shopping-cart'),
+            $this->get('txn_id'),
+            implode('; ', $problems)
+        );
+        wp_mail(
+            get_option('admin_email'),
+            sprintf(
+                /* translators: %s: site name. */
+                __('[%s] PayPal payment to check', 'wp-ultra-simple-paypal-shopping-cart'),
+                wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES)
+            ),
+            $message
+        );
+    }
+
+    /**
+     * Registers the sale in WP Affiliate Platform, when that plugin is used.
+     *
+     * @return void
+     */
+    private function register_affiliate_sale()
+    {
+        global $wpdb;
+
+        $referrer = $this->get('custom');
+        if (!function_exists('wp_aff_platform_install') || $referrer === '') {
+            return;
+        }
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery -- tables owned by the WP Affiliate Platform plugin, no API available.
+        $affiliates_table = $wpdb->prefix . 'affiliates_tbl';
+        $sales_table = $wpdb->prefix . 'affiliates_sales_tbl';
+        $affiliate = $wpdb->get_row($wpdb->prepare("SELECT * FROM %i WHERE refid = %s", $affiliates_table, $referrer));
+        if (!$affiliate) {
+            $this->log('No affiliate found for referrer: ' . $referrer, false);
+            return;
+        }
+
+        $sale_amount = (float) $this->get('mc_gross');
+        $wpdb->insert(
+            $sales_table,
+            array(
+                'refid'       => $referrer,
+                'date'        => current_time('mysql'),
+                'time'        => current_time('mysql'),
+                'payment'     => '',
+                'sale_amount' => $sale_amount,
+                'commission'  => ($sale_amount * (float) $affiliate->commissionlevel) / 100,
+            ),
+            array('%s', '%s', '%s', '%s', '%f', '%f')
+        );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery
+        $this->log('Affiliate sale registered for referrer: ' . $referrer);
+    }
 }
 
-?>
+/**
+ * Runs the IPN listener when PayPal calls "?wpussc_ipn=1".
+ *
+ * @since 6.0.0
+ * @return void
+ */
+function wpussc_handle_ipn()
+{
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public endpoint called by PayPal.
+    if (empty($_GET['wpussc_ipn'])) {
+        return;
+    }
+
+    $listener = new WPUSSC_PayPal_IPN(
+        get_option('is_sandbox') == '1',
+        !empty(get_option('wp_cart_enable_debug'))
+    );
+
+    if ($listener->verify()) {
+        $listener->process();
+    }
+
+    // PayPal only expects an empty 200 response.
+    status_header(200);
+    nocache_headers();
+    exit;
+}
+add_action('init', 'wpussc_handle_ipn', 2);
