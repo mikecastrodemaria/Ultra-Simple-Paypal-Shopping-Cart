@@ -127,13 +127,30 @@ class paypal_ipn_handler
 				global $wpdb;
 				$affiliates_table_name = $wpdb->prefix . "affiliates_tbl";
 				$aff_sales_table = $wpdb->prefix . "affiliates_sales_tbl";
-				$wp_aff_affiliates_db = $wpdb->get_row("SELECT * FROM $affiliates_table_name WHERE refid = '$referrer'", OBJECT);
-				$commission_level = $wp_aff_affiliates_db->commissionlevel;
+				$wp_aff_affiliates_db = $wpdb->get_row(
+					$wpdb->prepare(
+						// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix and a fixed string; %i needs WP 6.2.
+						"SELECT * FROM $affiliates_table_name WHERE refid = %s",
+						$referrer
+					),
+					OBJECT
+				);
+				$commission_level = $wp_aff_affiliates_db ? $wp_aff_affiliates_db->commissionlevel : 0;
 		
 				$commission_amount = ($sale_amount*$commission_level)/100;				
 									
-				$updatedb = "INSERT INTO $aff_sales_table VALUES ('$referrer','$clientdate','$clienttime','','','$commission_amount','$sale_amount')";
-				$results = $wpdb->query($updatedb);					
+				// The sales table belongs to WP Affiliate Platform: values stay positional, as that plugin expects.
+				$results = $wpdb->query(
+					$wpdb->prepare(
+						// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from $wpdb->prefix and a fixed string; %i needs WP 6.2.
+						"INSERT INTO $aff_sales_table VALUES (%s,%s,%s,'','',%s,%s)",
+						$referrer,
+						$clientdate,
+						$clienttime,
+						$commission_amount,
+						$sale_amount
+					)
+				);
 		
 				$message = 'The sale has been registered in the WP Affiliates Platform Database for referrer: '.$referrer.' with amount: '.$commission_amount;
 				$this->debug_log($message,true);				
