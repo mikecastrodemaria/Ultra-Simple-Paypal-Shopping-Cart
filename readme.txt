@@ -325,6 +325,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 = V6.0.1 =
 * Enhancement : the plugin is now published by Ultra Prod SAS (author, support and website links)
+* Enhancement : the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 == External services ==
 

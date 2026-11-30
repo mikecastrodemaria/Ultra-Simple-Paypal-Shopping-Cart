@@ -2,6 +2,7 @@ Ultra Simple PayPal Shopping Cart
 Mike Castro Demaria & Ultra Prod Team
 = V6.0.1 =
 * Enhancement : the plugin is now published by Ultra Prod SAS (author, support and website links)
+* Enhancement : the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 = V6.0.0 =
 * New : 8 Gutenberg blocks (cart, add to cart, simple / double / price / shipping variations, validation step, customer form)
