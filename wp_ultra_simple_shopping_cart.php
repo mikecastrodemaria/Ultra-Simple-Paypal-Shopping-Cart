@@ -1,28 +1,29 @@
-  <?php
+<?php
 /**
- * WP Ultra Simple PayPal Shopping Cart Plugin
- * 
- * @package WP_Ultra_Simple_PayPal_Shopping_Cart
- * @author Mike Castro Demaria
- * @copyright 2024 SuperSonique Studio
- * @license GPL v2 or later
- * @version 5.1.0
- * 
- * Plugin Name: WP Ultra simple Paypal Cart
- * Version: 5.1.0
- * Plugin URI: https://supersonique-studio.com
+ * Plugin Name: Ultra Simple PayPal Shopping Cart
+ * Plugin URI: https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/
+ * Description: Add a shopping cart and "Add to cart" buttons to any post or page with a shortcode, a block or an Elementor widget, and let your customers pay with PayPal. Price, shipping and custom variations, discount codes, VAT, sandbox mode.
+ * Version: 6.0.0
+ * Requires at least: 6.2
+ * Requires PHP: 7.2
  * Author: Mike Castro Demaria
  * Author URI: https://supersonique-studio.com
- * Description: WP Ultra simple Paypal Cart Plugin, ultra simply and easely add Shopping Cart in your WP using post or page ( you need to <a href="http://j.mp/paypal-create-account" target="_blank">create a PayPal account</a> and go to <a href="options-general.php?page=wp-ultra-simple-paypal-shopping-cart/wpussc-option.php">plugin configuration panel</a>.
- * Different features are available like PayPal sandbox test, price Variations, shipping Variations, unlimited extra variations label, interface text's personalization, CSS call for button, etc.
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wp-ultra-simple-paypal-shopping-cart
  * Domain Path: /languages
+ *
+ * @package WP_Ultra_Simple_PayPal_Shopping_Cart
+ * @author Mike Castro Demaria
+ * @copyright 2011-2026 Supersonique Studio
+ * @license GPL-2.0-or-later
  */
 
 /**
- * This program is free software; you can redistribute it
- * under the terms of the GNU General Public License version 2,
- * as published by the Free Software Foundation.
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -35,7 +36,6 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-// PayPal account creation link: http://j.mp/paypal-create-account => https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ
 
 /**
  * Initializes and starts a PHP session if one is not already active
@@ -84,24 +84,21 @@ add_action("init", "wuspsc_startsession", 1);
  */
 function wuspsc_settings_link($links)
 {
-    $plugin_id = "wp-ultra-simple-paypal-shopping-cart";
-    
-    // Create settings link with proper escaping and internationalization
+    // Link to the options page registered by wp_cart_options_page()
     $settings_link =
-        '<a href="options-general.php?page=' .
-        $plugin_id .
-        '%2Fwpussc-option.php">' .
-        __("Settings", "wp-ultra-simple-paypal-shopping-cart") .
+        '<a href="' .
+        esc_url(admin_url("options-general.php?page=" . rawurlencode(plugin_basename(WUSPSC_PLUGIN_DIR . "wpussc-option.php")))) .
+        '">' .
+        esc_html__("Settings", "wp-ultra-simple-paypal-shopping-cart") .
         "</a>";
-        
+
     // Add settings link to the beginning of the links array
     array_unshift($links, $settings_link);
     return $links;
 }
 
 // Get the plugin basename and register the settings link filter
-$plugin = plugin_basename(__FILE__);
-add_filter("plugin_action_links_$plugin", "wuspsc_settings_link");
+add_filter("plugin_action_links_" . plugin_basename(__FILE__), "wuspsc_settings_link");
 
 /**
  * Plugin Constants Definition Section
@@ -113,7 +110,7 @@ add_filter("plugin_action_links_$plugin", "wuspsc_settings_link");
 
 // Plugin version constant - used for cache busting and compatibility checks
 if (!defined("WUSPSC_VERSION")) {
-    define("WUSPSC_VERSION", "5.1.0");
+    define("WUSPSC_VERSION", "6.0.0");
 }
 
 // Base URL for the plugin directory - used for including assets
@@ -156,272 +153,403 @@ require "up-function.php";        // Utility and helper functions
 require "wpussc-function.php";    // Core shopping cart functions
 require "wpussc-option.php";      // Plugin options and settings
 require "wpussc-widget.php";      // WordPress widget functionality
-// require "blockCreator/price-variation-add-cart-block.php"; // Gutenberg block (commented out)
-require "wpussc-gblock.php";      // Gutenberg block integration
+require "wpussc-gblock.php";      // Gutenberg blocks and Elementor widgets
 require "wpussc-discount.php";    // Discount code functionality
+require "wpussc-form.php";        // Customer details form (3 steps checkout)
+require "paypal.php";             // PayPal IPN listener
 
 /**
- * PayPal Return Handling Section
- * 
- * This section handles customers returning from PayPal after payment.
- * It processes both successful payments and regular returns, updating
- * discount usage counters and clearing the cart as appropriate.
+ * Creates the plugin tables when the plugin is activated.
+ *
+ * @since 6.0.0
+ * @return void
+ */
+function wpussc_activate()
+{
+    wpussc_create_discount_table();
+    wpussc_create_form_table();
+}
+register_activation_hook(__FILE__, "wpussc_activate");
+
+/**
+ * Cart request security helpers
+ *
+ * Prices and shipping costs travel through the browser (hidden fields and
+ * select options). To stop a visitor from editing them, every "Add to cart"
+ * form carries a keyed signature (HMAC) of each allowed product/price/shipping
+ * combination. A request whose values were not signed by this site is refused.
  */
 
-// Handle merchant return link from PayPal
-if (isset($_GET["merchant_return_link"])) {
-    $merchant_return_link = esc_url_raw($_GET["merchant_return_link"]);
-    if (!empty($merchant_return_link)) {
-        // Update discount code usage counter before cart reset
-        if (isset($_SESSION["wpussc_discount_code"])) {
-            wpussc_increment_discount_usage(
-                $_SESSION["wpussc_discount_code"]
-            );
-        }
-        // Clear the cart and redirect to return page
-        reset_wp_cart();
-        header("Location: " . get_option("cart_return_from_paypal_url"));
-    }
-}
-
-// Handle PayPal IPN with gross amount (successful payment indicator)
-if (isset($_GET["mc_gross"])) {
-    $mc_gross = esc_url_raw($_GET["mc_gross"]);
-    if ($mc_gross > 0) {
-        // Update discount code usage counter before cart reset
-        if (isset($_SESSION["wpussc_discount_code"])) {
-            wpussc_increment_discount_usage(
-                $_SESSION["wpussc_discount_code"]
-            );
-        }
-        // Clear the cart and redirect to return page
-        reset_wp_cart();
-        header("Location: " . get_option("cart_return_from_paypal_url"));
-    }
-}
-//Clear the cart if the customer landed on the thank you page
-if (get_option("wpus_shopping_cart_reset_after_redirection_to_return_page")) {
-    if (
-        get_option("cart_return_from_paypal_url") == get_permalink($post->ID)
-    ) {
-        reset_wp_cart();
-    }
-}
-
-// Ensure session is started for cart operations
-if (session_id() == "" || !isset($_SESSION)) {
-    session_start();
+/**
+ * Signs one product / price / shipping combination.
+ *
+ * @since 6.0.0
+ * @param string $product  Base product name (without variations).
+ * @param string $price    Price value exactly as submitted by the form.
+ * @param string $shipping Shipping value exactly as submitted by the form.
+ * @return string Hex encoded signature.
+ */
+function wpussc_sign($product, $price, $shipping)
+{
+    $data = implode("|", [
+        sanitize_text_field((string) $product),
+        sanitize_text_field((string) $price),
+        sanitize_text_field((string) $shipping),
+    ]);
+    return hash_hmac("sha256", $data, wp_salt("auth"));
 }
 
 /**
- * Shopping Cart POST Data Processing Section
- * 
- * This section handles all POST requests related to cart operations:
- * - Adding items to cart
- * - Updating item quantities
- * - Removing items from cart
- * 
- * All user input is sanitized and validated before processing.
+ * Builds the hidden signature field of an "Add to cart" form.
+ *
+ * @since 6.0.0
+ * @param string $product   Base product name.
+ * @param array  $prices    Every price value the form can submit.
+ * @param array  $shippings Every shipping value the form can submit ("" when none).
+ * @return string HTML of the hidden field.
  */
-if (!empty($_POST)) {
-    
+function wpussc_signature_field($product, $prices, $shippings = [""])
+{
+    if (empty($shippings)) {
+        $shippings = [""];
+    }
+    $signatures = [];
+    foreach ((array) $prices as $price) {
+        foreach ((array) $shippings as $shipping) {
+            $signatures[] = wpussc_sign($product, $price, $shipping);
+        }
+    }
+    return '<input type="hidden" name="wpussc_sig" value="' .
+        esc_attr(implode(",", array_unique($signatures))) .
+        '" >';
+}
+
+/**
+ * Builds the hidden nonce field shared by every cart form.
+ *
+ * @since 6.0.0
+ * @return string HTML of the hidden field.
+ */
+function wpussc_nonce_field()
+{
+    return '<input type="hidden" name="_wpnonce" value="' .
+        esc_attr(wp_create_nonce("wpussc_cart_action")) .
+        '" >';
+}
+
+/**
+ * Reads a text value from the current POST request.
+ *
+ * Only called once the cart nonce has been checked by wpussc_handle_requests().
+ *
+ * @since 6.0.0
+ * @param string $key Field name.
+ * @return string Sanitized value, "" when missing.
+ */
+function wpussc_post($key)
+{
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in wpussc_handle_requests().
+    if (!isset($_POST[$key]) || !is_scalar($_POST[$key])) {
+        return "";
+    }
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in wpussc_handle_requests().
+    return sanitize_text_field(wp_unslash($_POST[$key]));
+}
+
+/**
+ * Tells whether the submitted product / price / shipping were signed by this site.
+ *
+ * @since 6.0.0
+ * @param string $product  Base product name.
+ * @param string $price    Submitted price value.
+ * @param string $shipping Submitted shipping value.
+ * @return bool
+ */
+function wpussc_verify_signature($product, $price, $shipping)
+{
     /**
-     * Add Item to Cart Processing
-     * 
-     * Processes requests to add new items to the shopping cart.
-     * Handles both new items and quantity updates for existing items.
+     * Filters whether "Add to cart" requests must carry a valid price signature.
+     * Return false only if you build your own forms and accept that prices can be edited.
+     *
+     * @since 6.0.0
+     * @param bool $required Default true.
      */
-    if (!empty($_POST["addcart"])) {
-        // Set cart-in-use cookie for cache compatibility
-        $domain_url = $_SERVER["SERVER_NAME"];
-        $cookie_domain = str_replace("www", "", $domain_url);
-        // Cookie expires in 6 hours - prevents cached pages when cart is active
-        setcookie("cart_in_use", "true", time() + 21600, "/", $cookie_domain);
+    if (!apply_filters("wpussc_require_price_signature", true)) {
+        return true;
+    }
+    $expected = wpussc_sign($product, $price, $shipping);
+    foreach (explode(",", wpussc_post("wpussc_sig")) as $candidate) {
+        if (hash_equals($expected, trim($candidate))) {
+            return true;
+        }
+    }
+    return false;
+}
 
-        // Initialize products array from session or create new
-        $products = empty($products)
-            ? $_SESSION["ultraSimpleCart"]
-            : $products;
-        $new = true;
+/**
+ * Lets wp_safe_redirect() reach the pages chosen in the plugin settings
+ * (checkout page, "thank you" page), even when they live on another domain.
+ *
+ * @since 6.0.0
+ * @param array $hosts Hosts WordPress accepts as redirect targets.
+ * @return array
+ */
+function wpussc_allowed_redirect_hosts($hosts)
+{
+    foreach (["cart_return_from_paypal_url", "cart_checkout_page_url"] as $option) {
+        $host = wp_parse_url((string) get_option($option), PHP_URL_HOST);
+        if (!empty($host)) {
+            $hosts[] = $host;
+        }
+    }
+    return $hosts;
+}
+add_filter("allowed_redirect_hosts", "wpussc_allowed_redirect_hosts");
 
-        if (!is_array($products)) {
-            $products = [];
+/**
+ * Returns the HTML tags and attributes the cart and its forms are made of.
+ * Used with wp_kses() wherever the plugin prints that markup itself.
+ *
+ * @since 6.0.0
+ * @return array
+ */
+function wpussc_allowed_html()
+{
+    static $allowed = null;
+    if ($allowed !== null) {
+        return $allowed;
+    }
+
+    $common = ["id" => true, "class" => true, "style" => true, "title" => true, "aria-hidden" => true];
+    $allowed = wp_kses_allowed_html("post");
+    $allowed["form"] = $common + ["method" => true, "action" => true, "name" => true];
+    $allowed["input"] = $common + [
+        "type" => true, "name" => true, "value" => true, "size" => true, "alt" => true,
+        "maxlength" => true, "required" => true, "autocomplete" => true, "tabindex" => true,
+    ];
+    $allowed["select"] = $common + ["name" => true];
+    $allowed["option"] = ["value" => true, "selected" => true];
+    $allowed["textarea"] = $common + ["name" => true, "maxlength" => true];
+    $allowed["label"] = $common + ["for" => true];
+    $allowed["fieldset"] = $common;
+    $allowed["legend"] = $common;
+    $allowed["button"] = $common + ["type" => true, "name" => true, "value" => true];
+    $allowed["svg"] = [
+        "class" => true, "xmlns" => true, "viewbox" => true, "width" => true, "height" => true,
+        "fill" => true, "aria-hidden" => true, "focusable" => true,
+    ];
+    $allowed["path"] = ["d" => true];
+    foreach (["table", "tr", "td", "th"] as $tag) {
+        $allowed[$tag] = (isset($allowed[$tag]) ? $allowed[$tag] : []) + $common + ["colspan" => true];
+    }
+
+    return $allowed;
+}
+
+/**
+ * Returns the cart stored in the visitor session.
+ *
+ * @since 6.0.0
+ * @return array
+ */
+function wpussc_get_cart()
+{
+    return isset($_SESSION["ultraSimpleCart"]) && is_array($_SESSION["ultraSimpleCart"])
+        ? array_values($_SESSION["ultraSimpleCart"])
+        : [];
+}
+
+/**
+ * Handles the customer coming back from PayPal:
+ * empties the cart and sends the customer to the configured return page.
+ *
+ * @since 6.0.0
+ * @return void
+ */
+function wpussc_handle_paypal_return()
+{
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- PayPal return URL, it cannot carry a nonce and only empties the visitor's own cart.
+    $is_return =
+        !empty($_GET["merchant_return_link"]) ||
+        (isset($_GET["mc_gross"]) && (float) sanitize_text_field(wp_unslash($_GET["mc_gross"])) > 0);
+    // phpcs:enable WordPress.Security.NonceVerification.Recommended
+    if (!$is_return) {
+        return;
+    }
+    // Discount usage is counted by the PayPal IPN listener, once the payment is verified.
+    reset_wp_cart();
+    $return_url = get_option("cart_return_from_paypal_url");
+    if (!empty($return_url)) {
+        wp_safe_redirect(esc_url_raw($return_url));
+        exit();
+    }
+}
+
+/**
+ * Handles every cart request: add, update quantity, remove.
+ *
+ * Runs on "init", once the session is open and WordPress pluggable functions
+ * (nonces) are available.
+ *
+ * @since 6.0.0
+ * @return void
+ */
+function wpussc_handle_requests()
+{
+    wpussc_handle_paypal_return();
+
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- the nonce is verified right below.
+    $is_add = !empty($_POST["addcart"]);
+    $is_delete = !$is_add && !empty($_POST["delcart"]);
+    $is_update = !$is_add && !empty($_POST["updateqty"]);
+    $is_discount = !empty($_POST["wpussc_apply_discount"]);
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
+    if (!$is_add && !$is_delete && !$is_update && !$is_discount) {
+        return;
+    }
+
+    /**
+     * Filters whether cart requests must carry a valid WordPress nonce.
+     * Sites serving cart pages from a long lived full page cache can return false.
+     *
+     * @since 6.0.0
+     * @param bool $required Default true.
+     */
+    if (apply_filters("wpussc_verify_cart_nonce", true)) {
+        $nonce = isset($_POST["_wpnonce"]) ? sanitize_text_field(wp_unslash($_POST["_wpnonce"])) : "";
+        if (!wp_verify_nonce($nonce, "wpussc_cart_action")) {
+            $GLOBALS["wpussc_cart_error"] = __(
+                "Your session has expired, please reload the page and try again.",
+                "wp-ultra-simple-paypal-shopping-cart"
+            );
+            // Make sure no cart action runs later in this request (discount form included).
+            unset($_POST["wpussc_apply_discount"], $_POST["wpussc_discount_code"]);
+            return;
+        }
+    }
+
+    $products = wpussc_get_cart();
+    $posted_product = wpussc_post("product");
+
+    if ($is_add) {
+        $base_name = wpussc_post("product_tmp");
+        if ($base_name === "") {
+            $base_name = $posted_product;
+        }
+        $raw_price = wpussc_post("price");
+        $raw_shipping = wpussc_post("shipping");
+
+        if ($base_name === "" || !wpussc_verify_signature($base_name, $raw_price, $raw_shipping)) {
+            $GLOBALS["wpussc_cart_error"] = __(
+                "This product could not be added to the cart, please reload the page and try again.",
+                "wp-ultra-simple-paypal-shopping-cart"
+            );
+            return;
         }
 
-        // Check if product already exists in cart to update quantity
+        // The full name is the signed base name followed by the chosen variations: "Name(Red)(Large)".
+        $variations = substr($posted_product, strlen($base_name));
+        if (
+            strpos($posted_product, $base_name) !== 0 ||
+            ($variations !== "" && !preg_match('/^(\([^()]*\))+$/', $variations))
+        ) {
+            $posted_product = $base_name;
+        }
+
+        // Tell caching plugins that this visitor has a cart (6 hours).
+        if (!headers_sent()) {
+            setcookie("cart_in_use", "true", time() + 21600, "/", "", is_ssl(), true);
+        }
+
+        $quantity = (int) wpussc_sanitize_quantity(wpussc_post("quantity"));
+        $quantity = max(1, min(9999, $quantity));
+
+        $found = false;
         foreach ($products as $key => $item) {
-            if (
-                $item["name"] !=
-                stripslashes(sanitize_text_field($_POST["product"]))
-            ) {
-                continue;
+            if ($item["name"] === $posted_product) {
+                $products[$key]["quantity"] = min(9999, (int) $item["quantity"] + $quantity);
+                $found = true;
+                break;
             }
-            // Add new quantity to existing item
-            $item["quantity"] += intval($_POST["quantity"]);
-            unset($products[$key]);
-            array_push($products, $item);
-            $new = false;
         }
 
-        // Add new product if not found in existing cart
-        if ($new == true) {
-            // Handle price format - check for comma-separated values
-            $raw_price = isset($_POST["price"])
-                ? (string) stripslashes(sanitize_text_field($_POST["price"]))
-                : "";
-            $price_parts = explode(",", $raw_price);
-            $price =
-                count($price_parts) > 1
-                    ? floatval($price_parts[1])
-                    : floatval($raw_price);
-                    
-            // Sanitize and prepare product data
-            $item_number = !empty($_POST["item_number"])
-                ? esc_attr(sanitize_text_field($_POST["item_number"]))
-                : "";
-
-            $quantity = !empty($_POST["quantity"])
-                ? sanitize_text_field($_POST["quantity"])
-                : "";
-            $shipping = !empty($_POST["shipping"])
-                ? sanitize_text_field($_POST["shipping"])
-                : "";
-            $cartLink = !empty($_POST["cartLink"])
-                ? sanitize_text_field($_POST["cartLink"])
-                : "";
-
-            // Create product array with all necessary data
-            $product = [
-                "name" => stripslashes(
-                    sanitize_text_field($_POST["product"])
-                ),
-                "price" => $price,
-                "quantity" => jasonwoof_format_int_1($quantity),
-                "shipping" => $shipping,
-                "cartLink" => $cartLink,
-                "item_number" => $item_number,
+        if (!$found) {
+            $products[] = [
+                "name" => $posted_product,
+                "price" => get_the_price($raw_price),
+                "quantity" => $quantity,
+                "shipping" => get_the_price($raw_shipping),
+                "cartLink" => esc_url_raw(wpussc_post("cartLink")),
+                "item_number" => wpussc_post("item_number"),
             ];
-            array_push($products, $product);
         }
 
-        // Sort products and update session
         sort($products);
         $_SESSION["ultraSimpleCart"] = $products;
 
-        // Handle auto-redirect to checkout if enabled
         if (get_option("wpus_shopping_cart_auto_redirect_to_checkout_page")) {
             $checkout_url = get_option("cart_checkout_page_url");
             if (empty($checkout_url)) {
-                echo "<br ><strong>" .
-                    __(
-                        "Shopping Cart Configuration Error! You must specify a value in the 'Checkout Page URL' field for the automatic redirection feature to work!",
-                        "WUSPSC"
-                    ) .
-                    "</strong><br >";
+                $GLOBALS["wpussc_cart_error"] = __(
+                    "Shopping Cart Configuration Error! You must specify a value in the 'Checkout Page URL' field for the automatic redirection feature to work!",
+                    "wp-ultra-simple-paypal-shopping-cart"
+                );
             } else {
-                $redirection_parameter = "Location: " . $checkout_url;
-                header($redirection_parameter);
+                wp_safe_redirect(esc_url_raw($checkout_url));
                 exit();
             }
         }
+        return;
     }
 
-      if (isset($_POST["quantity"]) && empty($_POST["addcart"])) {
-          $products = $_SESSION["ultraSimpleCart"];
-          if (!empty($products)) {
-              foreach ($products as $key => $item) {
-                  //if((stripslashes($item['name']) == stripslashes($_POST['product'])) && $_POST['quantity'])
+    if ($is_update) {
+        $idx = absint(wpussc_post("idx"));
+        $quantity = min(9999, absint(wpussc_post("quantity")));
+        if (isset($products[$idx])) {
+            // The row is identified by its position and double checked by its name.
+            $name = get_the_name($products[$idx]["name"]);
+            if ($name === $posted_product && $quantity > 0) {
+                $products[$idx]["quantity"] = $quantity;
+            } elseif ($name === $posted_product) {
+                unset($products[$idx]);
+            }
+        }
+        $_SESSION["ultraSimpleCart"] = array_values($products);
+        return;
+    }
 
-                  $quantity = !empty($_POST["quantity"])
-                      ? intval(stripslashes($_POST["quantity"]))
-                      : 0;
+    if ($is_delete) {
+        foreach ($products as $key => $item) {
+            if ($item["name"] === $posted_product) {
+                unset($products[$key]);
+            }
+        }
+        $_SESSION["ultraSimpleCart"] = array_values($products);
+    }
+}
+add_action("init", "wpussc_handle_requests", 5);
 
-                  //if(!empty($_POST['cquantity']) ){ $cquantity = $_POST['cquantity']; }
-
-                  $name = !empty($item["name"])
-                      ? get_the_name(
-                          sanitize_text_field(stripslashes($item["name"]))
-                      )
-                      : "";
-                  $pproduct = !empty($_POST["product"])
-                      ? stripslashes(sanitize_text_field($_POST["product"]))
-                      : "";
-
-                  if ($name === $pproduct && !empty($quantity)) {
-                      $cquantity = intval($_POST["cquantity"]);
-                      $item["quantity"] =
-                          $cquantity != $quantity ? $quantity : $cquantity;
-                      unset($products[$key]);
-                      array_push($products, $item);
-                  } elseif ($name === $pproduct && empty($quantity)) {
-                      unset($products[$key]);
-                  }
-              }
-              sort($products);
-          }
-          $_SESSION["ultraSimpleCart"] = $products;
-      }
-
-      if (
-          (empty(
-              isset($_POST["addcart"])
-                  ? sanitize_text_field($_POST["addcart"])
-                  : ""
-          ) &&
-              !empty(
-                  isset($_POST["delcart"])
-                      ? sanitize_text_field($_POST["delcart"])
-                      : ""
-              )) ||
-          empty(isset($_POST["quantity"]) ? intval($_POST["quantity"]) : 0)
-      ) {
-          $products = $_SESSION["ultraSimpleCart"];
-          if (!empty($products)) {
-              foreach ($products as $key => $item) {
-                  if (
-                      $item["name"] ==
-                      stripslashes(
-                          isset($_POST["product"])
-                              ? sanitize_text_field($_POST["product"])
-                              : ""
-                      )
-                  ) {
-                      unset($products[$key]);
-                  }
-              }
-
-              $_SESSION["ultraSimpleCart"] = $products;
-          }
-      }
-
-      if (!empty($_POST["updateqty"]) && intval($_POST["quantity"])) {
-          $products = $_SESSION["ultraSimpleCart"];
-
-          $idx = isset($_POST["idx"]) ? (int) $_POST["idx"] : 0;
-
-          $quantity =
-              !empty($_POST["quantity"]) &&
-              !empty($_POST["cquantity"]) &&
-              (int) $_POST["quantity"] !== (int) $_POST["cquantity"]
-                  ? (int) stripslashes($_POST["quantity"])
-                  : (int) stripslashes($_POST["cquantity"]);
-
-          $name = !empty($products[$idx]["name"])
-              ? get_the_name(stripslashes($products[$idx]["name"]))
-              : "";
-          $pproduct = !empty($_POST["product"])
-              ? stripslashes(sanitize_text_field($_POST["product"]))
-              : "";
-
-          if ($name === $pproduct && $quantity > 0) {
-              $products[$idx]["quantity"] = $quantity;
-          } else {
-              unset($products[$idx]);
-          }
-
-          $_SESSION["ultraSimpleCart"] = $products;
-      }
-  }
+/**
+ * Empties the cart when the customer lands on the "thank you" page, if the
+ * matching option is enabled.
+ *
+ * @since 6.0.0
+ * @return void
+ */
+function wpussc_reset_cart_on_return_page()
+{
+    if (!get_option("wpus_shopping_cart_reset_after_redirection_to_return_page")) {
+        return;
+    }
+    $return_url = get_option("cart_return_from_paypal_url");
+    if (empty($return_url) || !is_singular()) {
+        return;
+    }
+    if (untrailingslashit($return_url) === untrailingslashit(get_permalink(get_queried_object_id()))) {
+        reset_wp_cart();
+    }
+}
+add_action("wp", "wpussc_reset_cart_on_return_page");
 
 /**
  * Generates and displays the complete shopping cart interface
@@ -456,8 +584,21 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
     
     // Display empty cart message if cart is empty
     if (!cart_not_empty()) {
-        $output = get_the_empty_cart_content();
+        $output = (string) get_the_empty_cart_content();
     }
+
+    // Message set by wpussc_handle_requests() when a cart request was refused
+    if (!empty($GLOBALS["wpussc_cart_error"])) {
+        $output .=
+            '<p class="wpussc-cart-error error-message">' .
+            esc_html($GLOBALS["wpussc_cart_error"]) .
+            "</p>";
+    }
+
+    $cart_items = wpussc_get_cart();
+    $nonce_field = wpussc_nonce_field();
+    $discount_applied = 0;
+    $discount_code = "";
 
     /**
      * Retrieve Plugin Configuration Settings
@@ -526,7 +667,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
     }
 
     // Setup PayPal notification URL for IPN (Instant Payment Notification)
-    $notify = WUSPSC_CART_URL . "/paypal.php";
+    $notify = wpussc_get_ipn_url();
 
     if (!empty($notify)) {
         $urls .=
@@ -564,10 +705,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
      * - Generate HTML for each cart item
      * - Prepare PayPal form data
      */
-    if (
-        $_SESSION["ultraSimpleCart"] &&
-        is_array($_SESSION["ultraSimpleCart"])
-    ) {
+    if (!empty($cart_items)) {
         $output .= '<table style="width: 100%;">';
 
         $item_total_shipping = 0;
@@ -577,27 +715,25 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
 
         // Display item count if not hidden in settings
         if (get_option("wpus_shopping_cart_items_in_cart_hide") == "") {
-            $itemsInCart = count($_SESSION["ultraSimpleCart"]);
+            $itemsInCart = count($cart_items);
             // Use proper singular/plural text based on item count
-            $itemsInCartString = _n(
-                get_option("singular_items_text"),
-                get_option("plural_items_text"),
-                $itemsInCart
-            );
+            $itemsInCartString = $itemsInCart > 1
+                ? get_option("plural_items_text")
+                : get_option("singular_items_text");
 
             $output .=
                 '
         <tr id="item_in_cart">
         <th class="left" colspan="4">' .
-                $itemsInCart .
+                (int) $itemsInCart .
                 " " .
-                $itemsInCartString .
+                esc_html($itemsInCartString) .
                 '</th>
         </tr>';
         }
         
         // Calculate totals by iterating through cart items
-        foreach ($_SESSION["ultraSimpleCart"] as $item) {
+        foreach ($cart_items as $item) {
             $total += (int) $item["quantity"] * get_the_price($item["price"]);
 
             $item_shipping = get_the_price($item["shipping"]);
@@ -607,10 +743,10 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
 
             // Calculate shipping: per item or per item type
             if (!empty($wpus_shopping_cart_shipping_per_items)) {
-                $item_total_shipping += (int) $item_shipping;
+                $item_total_shipping += (float) $item_shipping;
             } else {
                 $item_total_shipping +=
-                    (int) $item_shipping * (int) $item["quantity"];
+                    (float) $item_shipping * (int) $item["quantity"];
             }
 
             $total_items += (int) $item["quantity"];
@@ -653,7 +789,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
           $total_vat = 0;
           $output_name = empty($output_name) ? "" : $output_name;
 
-          foreach ($_SESSION["ultraSimpleCart"] as $item) {
+          foreach ($cart_items as $item) {
               $price = get_the_price($item["price"]);
 
               $name = get_the_name($item["name"]);
@@ -685,7 +821,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   /* need improvement to the next version 4.3.8*/
                   if (empty($wpus_display_thumbnail_in_cart)) {
                       $product_thumbnail = get_the_post_thumbnail(
-                          $post->ID,
+                          isset($post->ID) ? $post->ID : 0,
                           [
                               $wpus_thumbnail_in_cart_width,
                               $wpus_thumbnail_in_cart_height,
@@ -698,13 +834,13 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
 
                   $cartProductDisplayLink =
                       '<a href="' .
-                      esc_attr($item["cartLink"]) .
+                      esc_url($item["cartLink"]) .
                       '">' .
                       $product_thumbnail .
                       esc_html($name) .
                       "</a>";
               } else {
-                  $cartProductDisplayLink = $name;
+                  $cartProductDisplayLink = esc_html($name);
               }
 
               $output_name =
@@ -712,7 +848,10 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   esc_attr($name) .
                   "\" >";
 
-              $pquantity = esc_attr($item["quantity"]);
+              $pquantity = (int) $item["quantity"];
+              $reload_title = esc_attr__("Update", "wp-ultra-simple-paypal-shopping-cart");
+              $reload_icon = wpussc_icon("reload");
+              $trash_icon = wpussc_icon("trash");
               $pname = esc_attr($item["name"]);
               $idx = (int) $count - 1;
               $output .=
@@ -724,12 +863,13 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
           
         <div class=\"div-quantity\"> 
           {$output_name}
+          {$nonce_field}
           <input type=\"hidden\" name=\"idx\" value=\"{$idx}\" >
           <input type=\"hidden\" name=\"cquantity\" value=\"{$pquantity}\" >
           <input type=\"hidden\" name=\"updateqty\" value=\"1\" >
-          <input class=\"iquantity\" type=\"text\" name=\"quantity\" value=\"{$pquantity}\" size=\"1\"  onchange=\"this.form.submit();\" >
-          <button type=\"submit\" class=\"pinfo reload-button\" title=\"Reload\">
-            <ion-icon name=\"reload-circle\" class='reload-icon'></ion-icon>
+          <input class=\"iquantity\" type=\"text\" name=\"quantity\" value=\"{$pquantity}\" size=\"1\" >
+          <button type=\"submit\" class=\"pinfo reload-button\" title=\"{$reload_title}\">
+            {$reload_icon}
           </button>
         </div>
           </form>
@@ -746,10 +886,11 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
           <form method=\"post\" action=\"\" class='remove-item'>
               <input type=\"hidden\" name=\"product\" value=\"{$pname}\" >
               <input type=\"hidden\" name=\"delcart\" value=\"1\" >
+              {$nonce_field}
               <button class=\"remove-button\" type=\"submit\" name=\"remove_item\" value=\"1\" title=\"" .
-                  get_option("remove_text") .
+                  esc_attr(get_option("remove_text")) .
                   "\">
-                  <ion-icon name='trash' class='trash-button'></ion-icon>
+                  {$trash_icon}
               </button>
           </form>
         </td>
@@ -766,14 +907,14 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   esc_attr($name) .
                   "\" >
 				<input type=\"hidden\" name=\"amount_{$count}\" value='" .
-                  esc_attr($price) .
+                  esc_attr(number_format((float) $price, 2, ".", "")) .
                   "' >
 				<input type=\"hidden\" name=\"quantity_{$count}\" value=\"" .
                   esc_attr($item["quantity"]) .
                   "\" >
-				<input type='hidden' name='item_number' value='" .
+				<input type=\"hidden\" name=\"item_number_{$count}\" value=\"" .
                   $item_number .
-                  "' >
+                  "\" >
 			";
 
               $item_tax =
@@ -827,53 +968,40 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
 
           // Discount code section
           if (get_option("wpussc_discount_enabled")) {
-              $discount_applied = 0;
-              $discount_code = "";
+              // The code comes from the discount form (nonce checked in
+              // wpussc_handle_requests()) or from a previous page of the same visit.
+              $submitted_code = wpussc_post("wpussc_apply_discount") !== ""
+                  ? wpussc_post("wpussc_discount_code")
+                  : "";
+              $discount_code = $submitted_code !== ""
+                  ? $submitted_code
+                  : (isset($_SESSION["wpussc_discount_code"])
+                      ? sanitize_text_field($_SESSION["wpussc_discount_code"])
+                      : "");
 
-              // Si un code de réduction a été soumis
-              if (
-                  isset($_POST["wpussc_apply_discount"]) &&
-                  !empty($_POST["wpussc_discount_code"])
-              ) {
-                  $discount_code = sanitize_text_field(
-                      $_POST["wpussc_discount_code"]
-                  );
+              if ($discount_code !== "") {
+                  // Always recomputed from the current cart: the amount is never trusted from the session.
                   $discount_result = wpussc_apply_discount(
                       $total,
                       $discount_code
                   );
 
                   if ($discount_result["valid"]) {
-                      $discount_applied = $discount_result["discount_amount"];
-
-                      // Stockage du code dans la session pour l'utiliser à la validation finale
+                      $discount_applied = (float) $discount_result["discount_amount"];
                       $_SESSION["wpussc_discount_code"] = $discount_code;
-                      $_SESSION["wpussc_discount_amount"] = $discount_applied;
-
-                      // Total after discount
                       $total = $discount_result["total"];
                   } else {
-                      // Afficher le message d'erreur spécifique
+                      unset($_SESSION["wpussc_discount_code"]);
                       $error_message = !empty($discount_result["message"])
                           ? $discount_result["message"]
-                          : esc_html(
-                              get_option("wpussc_discount_invalid_code_message")
-                          );
+                          : get_option("wpussc_discount_invalid_code_message");
 
                       $output .=
                           "<tr><td colspan=\"4\" class=\"error-message\">" .
                           esc_html($error_message) .
                           "</td></tr>";
+                      $discount_code = "";
                   }
-              } elseif (
-                  isset($_SESSION["wpussc_discount_code"]) &&
-                  isset($_SESSION["wpussc_discount_amount"])
-              ) {
-                  // Récupération d'un code déjà appliqué
-                  $discount_code = sanitize_text_field($_SESSION["wpussc_discount_code"]);
-                  $discount_applied = (float) $_SESSION["wpussc_discount_amount"];
-
-                  $total = $total - $discount_applied;
               }
 
               // Afficher le champ de saisie du code de réduction
@@ -882,6 +1010,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
           <tr id=\"discountcoderow\" class=\"discountcoderow\">
             <td colspan=\"4\">
               <form method=\"post\" action=\"\" class=\"discount-form\">
+                {$nonce_field}
                 <label for=\"wpussc_discount_code\">" .
                   esc_html(get_option("wpussc_discount_code_label")) .
                   ":</label>
@@ -979,7 +1108,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
    		</tr>
    		<tr id=\"ppcheckout\" class=\"ppcheckout\">
    			<td colspan=\"4\">",
-              get_option("total_text"),
+              esc_html(get_option("total_text")),
               print_payment_currency(
                   $final_total,
                   $paypal_symbol,
@@ -989,13 +1118,10 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
           );
 
           // Ajouter le montant de la réduction pour PayPal
-          if (
-              isset($_SESSION["wpussc_discount_amount"]) &&
-              $_SESSION["wpussc_discount_amount"] > 0
-          ) {
+          if ($discount_applied > 0) {
               $form .=
                   "<input type='hidden' name='discount_amount_cart' value='" .
-                  esc_attr($_SESSION["wpussc_discount_amount"]) .
+                  esc_attr(number_format($discount_applied, 2, ".", "")) .
                   "'>";
           }
 
@@ -1011,7 +1137,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   if ($count) {
                       $output .=
                           '<input type="submit" class="step_sub button-primary" name="validate" value="' .
-                          __(
+                          esc_attr__(
                               "Proceed to Checkout &raquo;",
                               "wp-ultra-simple-paypal-shopping-cart"
                           ) .
@@ -1040,11 +1166,7 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   }
 
                   // default use no text on button
-                  $displaybuttontext =
-                      " name=" .
-                      __("Checkout", "wp-ultra-simple-paypal-shopping-cart") .
-                      "value=" .
-                      __("Checkout", "wp-ultra-simple-paypal-shopping-cart");
+                  $checkout_button_value = __("Checkout", "wp-ultra-simple-paypal-shopping-cart");
 
                   $css_id_checkout_style = "paypalbutton";
                   $css_class_checkout_style = "paypalbutton";
@@ -1057,15 +1179,10 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                           "paypalbutton " . $checkout_style;
 
                       // use text on button
-                      $displaybuttontext =
-                          ' name="' .
-                          __(
-                              "Checkout",
-                              "wp-ultra-simple-paypal-shopping-cart"
-                          ) .
-                          '" value="' .
-                          esc_attr(get_option("checkoutButtonName")) .
-                          '"';
+                      $custom_checkout_name = get_option("checkoutButtonName");
+                      if (!empty($custom_checkout_name)) {
+                          $checkout_button_value = $custom_checkout_name;
+                      }
                   }
                   // qty display
                   $output .=
@@ -1077,7 +1194,12 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                   $output .=
                       "<form action=\"https://www." .
                       $is_sandbox .
-                      "paypal.com/cgi-bin/webscr\" method=\"post\">$form";
+                      "paypal.com/cgi-bin/webscr\" method=\"post\">$form" .
+                      wpussc_register_pending_order(
+                          $final_total,
+                          $paypal_currency,
+                          $discount_applied > 0 ? $discount_code : ""
+                      );
 
                   // all data sent to paypal
                   $output .=
@@ -1105,20 +1227,17 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
                       esc_attr($css_id_checkout_style) .
                       '" class="' .
                       esc_attr($css_class_checkout_style) .
-                      '"' .
-                      esc_attr($displaybuttontext) .
-                      ' alt="' .
-                      __(
+                      '" name="checkout" value="' .
+                      esc_attr($checkout_button_value) .
+                      '" title="' .
+                      esc_attr__(
                           "Make payments with PayPal - it's fast, free and secure!",
-                          "WUSPSC"
+                          "wp-ultra-simple-paypal-shopping-cart"
                       ) .
                       '" >';
 
                   $output .= "</form>";
 
-                  // on vide la session
-                  $_SESSION["wpussc_discount_code"] = "";
-                  $_SESSION["wpussc_discount_amount"] = 0;
                   // end the form to submit cart
                   break;
           }
@@ -1133,606 +1252,275 @@ function print_wpus_shopping_cart($step = "paypal", $type = "page")
   }
 
 /**
- * Processes shortcode content to generate add-to-cart buttons with product variations
- * 
- * This function scans post/page content for [wp_cart:...] shortcodes and replaces them
- * with complete HTML forms containing:
- * - Product selection forms with variations (price, shipping, custom attributes)
- * - Quantity selectors (if enabled)
- * - Add to cart buttons with proper styling
- * - Hidden fields for cart processing
- * 
- * Shortcode format: [wp_cart:Product Name:price:10.00:shipping:2.00:end]
- * Supports variations: [wp_cart:Product:price:[Size|Small,5.00|Large,10.00]:end]
- * 
+ * Splits a "[Label|Name,10|Name,20]" specification into its label and options.
+ *
+ * @since 6.0.0
+ * @param string $spec Specification, with or without brackets.
+ * @return array|false array("label" => string, "options" => array of array("name", "value")), false when $spec is a plain amount.
+ */
+function wpussc_parse_priced_spec($spec)
+{
+    $spec = trim((string) $spec);
+    if (!preg_match('/^\[(.*)\]$/s', $spec, $m)) {
+        return false;
+    }
+    $parts = explode("|", $m[1]);
+    $label = trim(array_shift($parts));
+    $options = [];
+    foreach ($parts as $part) {
+        $bits = array_map("trim", explode(",", $part));
+        if ($bits[0] === "" || !isset($bits[1])) {
+            continue;
+        }
+        // "Small,1.10" as well as the legacy "Small,1,10" notation.
+        $amount = isset($bits[2]) ? $bits[1] . "." . $bits[2] : $bits[1];
+        $options[] = ["name" => $bits[0], "value" => $bits[0] . "," . $amount];
+    }
+    return ["label" => $label, "options" => $options];
+}
+
+/**
+ * Builds the HTML of one "Add to cart" form.
+ *
+ * @since 6.0.0
+ * @param string $name       Product name.
+ * @param string $price      Price, or a "[Label|Name,10|Name,20]" price variation.
+ * @param string $shipping   Shipping cost, or a "[Label|Name,5|Name,9]" shipping variation, "" for none.
+ * @param array  $variations List of array("label" => string, "values" => array) without price impact.
+ * @return string Form HTML.
+ */
+function wpussc_build_add_to_cart_form($name, $price, $shipping = "", $variations = [])
+{
+    $name = trim((string) $name);
+    $price = trim((string) $price);
+    $shipping = trim((string) $shipping);
+
+    if ($name === "" || $price === "") {
+        return '<span class="wpussc-cart-error">' .
+            esc_html__("Error: no price configured", "wp-ultra-simple-paypal-shopping-cart") .
+            "</span>";
+    }
+
+    $inline = get_option("display_product_inline") == 1;
+    $break = $inline ? " " : "<br/>";
+
+    // Button label and style.
+    $button_label = __("Add to Cart", "wp-ultra-simple-paypal-shopping-cart");
+    $button_class = "";
+    if (get_option("use_custom_button") == "1") {
+        $custom_label = get_option("addToCartButtonName");
+        if (!empty($custom_label)) {
+            $button_label = $custom_label;
+        }
+        $custom_class = get_option("add_cartstyle");
+        $button_class = " " . (!empty($custom_class) ? $custom_class : "wp_cart_button");
+    }
+
+    $html = "";
+    if (get_option("display_product_name") == 1) {
+        $html .= '<span class="product_name">' . esc_html($name) . ($inline ? " :" : "") . "</span>";
+    }
+
+    $html .=
+        '<form method="post" class="wpus-cart-button-form ' .
+        esc_attr(sanitize_html_class(__UP_strtolower_utf8($name))) .
+        '" action="">';
+
+    if (get_option("display_quantity") == 1) {
+        $html .=
+            '<label class="lp-label quantity">' .
+            esc_html(get_option("qualtity_text")) .
+            ' :</label><input type="text" name="quantity" value="1" size="4" >' .
+            $break;
+    } else {
+        $html .= '<input type="hidden" name="quantity" value="1" >';
+    }
+
+    // Variations without price impact.
+    $index = 0;
+    foreach ((array) $variations as $variation) {
+        $values = isset($variation["values"]) ? array_filter(array_map("trim", (array) $variation["values"]), "strlen") : [];
+        if (empty($values)) {
+            continue;
+        }
+        $index++;
+        $label = isset($variation["label"]) ? trim($variation["label"]) : "";
+        $html .=
+            '<label class="lv-label ' .
+            esc_attr(sanitize_html_class(__UP_strtolower_utf8($label))) .
+            '">' .
+            esc_html($label) .
+            ' :</label><select class="sv-select variation' .
+            $index .
+            '" name="variation' .
+            $index .
+            '">';
+        foreach ($values as $value) {
+            $html .= '<option value="' . esc_attr($value) . '">' . esc_html($value) . "</option>";
+        }
+        $html .= "</select>" . $break;
+    }
+
+    $html .= '<input type="hidden" name="product" value="' . esc_attr($name) . '" >';
+
+    // Price: fixed amount or dropdown.
+    $price_values = [];
+    $price_spec = wpussc_parse_priced_spec($price);
+    if ($price_spec !== false && !empty($price_spec["options"])) {
+        $html .=
+            '<label class="lp-label ' .
+            esc_attr(sanitize_html_class(__UP_strtolower_utf8($price_spec["label"]))) .
+            '">' .
+            esc_html($price_spec["label"]) .
+            ' :</label><select class="sp-select price" name="price">';
+        foreach ($price_spec["options"] as $option) {
+            $price_values[] = $option["value"];
+            $html .= '<option value="' . esc_attr($option["value"]) . '">' . esc_html($option["name"]) . "</option>";
+        }
+        $html .= "</select>" . $break;
+    } elseif ($price_spec === false) {
+        $price_values[] = $price;
+        $html .= '<input type="hidden" name="price" value="' . esc_attr($price) . '" >';
+    } else {
+        return '<span class="wpussc-cart-error">' .
+            esc_html__("Error: no price configured", "wp-ultra-simple-paypal-shopping-cart") .
+            "</span>";
+    }
+
+    // Shipping: none, fixed amount or dropdown.
+    $shipping_values = [];
+    $shipping_spec = wpussc_parse_priced_spec($shipping);
+    if ($shipping_spec !== false && !empty($shipping_spec["options"])) {
+        $html .=
+            '<label class="vs-label ' .
+            esc_attr(sanitize_html_class(__UP_strtolower_utf8($shipping_spec["label"]))) .
+            '">' .
+            esc_html($shipping_spec["label"]) .
+            ' :</label><select class="sv-select shipping" name="shipping">';
+        foreach ($shipping_spec["options"] as $option) {
+            $shipping_values[] = $option["value"];
+            $html .= '<option value="' . esc_attr($option["value"]) . '">' . esc_html($option["name"]) . "</option>";
+        }
+        $html .= "</select>" . $break;
+    } elseif ($shipping_spec === false && $shipping !== "" && (float) $shipping > 0) {
+        $shipping_values[] = $shipping;
+        $html .= '<input type="hidden" name="shipping" value="' . esc_attr($shipping) . '" >';
+    }
+    if (empty($shipping_values)) {
+        $shipping_values[] = "";
+    }
+
+    $html .= '<input type="hidden" name="product_tmp" value="' . esc_attr($name) . '" >';
+
+    $permalink = get_permalink();
+    if (!empty($permalink)) {
+        $html .= '<input type="hidden" name="cartLink" value="' . esc_url($permalink) . '" >';
+    }
+
+    $html .= '<input type="hidden" name="addcart" value="1" >';
+    $html .= wpussc_signature_field($name, $price_values, $shipping_values);
+    $html .= wpussc_nonce_field();
+    $html .=
+        '<input type="submit" class="vsubmit submit' .
+        esc_attr($button_class) .
+        '" name="add_to_cart" value="' .
+        esc_attr($button_label) .
+        '" >';
+    $html .= "</form>";
+
+    return $html;
+}
+
+/**
+ * Replaces every [wp_cart:NAME:price:PRICE(:shipping:COST)(:var1[Label|a|b])...:end]
+ * tag found in the content by an "Add to cart" form.
+ *
+ * Supported notations:
+ * - [wp_cart:Name:price:10:end]
+ * - [wp_cart:Name:price:10:shipping:5:end]
+ * - [wp_cart:Name:price:[Size|Small,10|Large,20]:end]
+ * - [wp_cart:Name:price:[Size|Small,10|Large,20]:shipping:[Shipping|Letter,2|Parcel,6]:end]
+ * - [wp_cart:Name:price:10:var1[Color|Red|Blue]:var2[Size|S|M]:end]
+ *
  * @since 1.0.0
- * @param string $content The post/page content to process
- * @return string Content with shortcodes replaced by cart forms
- * 
- * @global object $post Current WordPress post object for generating cart links
+ * @param string $content Post content.
+ * @return string Content with the tags replaced.
  */
 function print_wp_cart_action($content)
 {
-    global $post;
-    $css_class_addcart_style = "";
-    $displaybuttontext = "";
-    $addToCartButton = "";
-
-    // Define default button text with internationalization
-    $default_addcart_button_name = __(
-        "Add to Cart",
-        "wp-ultra-simple-paypal-shopping-cart"
-    );
-    $default_checkout_button_name = __(
-        "Checkout",
-        "wp-ultra-simple-paypal-shopping-cart"
-    );
-
-    // Determine layout spacing based on inline display setting
-    if (
-        get_option("display_product_inline") &&
-        get_option("display_product_inline") == 1
-    ) {
-        $option_break = " ";  // Use space for inline layout
-    } else {
-        $option_break = "<br/>";  // Use line break for block layout
+    if (strpos((string) $content, "[wp_cart:") === false) {
+        return $content;
     }
 
-    // Setup default button attributes
-    $displaybuttontext = sprintf(
-        ' name="%s" value="%s" alt="%s" ',
-        $default_addcart_button_name,
-        $default_addcart_button_name,
-        $default_addcart_button_name
-    );
+    return preg_replace_callback(
+        '#\[wp_cart:(.+?):end\]#s',
+        function ($match) {
+            $body = $match[1];
 
-    // Apply custom button styling if enabled
-    if (get_option("use_custom_button") == "1") {
-        $addcart_button_name = esc_attr(get_option("addToCartButtonName"));
-
-        if (empty($addcart_button_name)) {
-            $addcart_button_name = $default_addcart_button_name;
-        }
-
-        $checkout_button_name = esc_attr(get_option("checkoutButtonName"));
-
-        if (empty($checkout_button_name)) {
-            $checkout_button_name = $default_checkout_button_name;
-        }
-
-        $add_cartstyle = esc_attr(get_option("add_cartstyle"));
-        if (empty($add_cartstyle)) {
-            $add_cartstyle = "wp_cart_button";
-        }
-
-        $css_class_addcart_style = " " . $add_cartstyle;
-
-        // Update button text with custom values
-        $displaybuttontext = sprintf(
-            ' name="%s" value="%s" alt="%s" ',
-            $addcart_button_name,
-            $addcart_button_name,
-            $addcart_button_name
-        );
-    }
-
-    // Generate the add to cart button HTML
-    $addToCartButton .= sprintf(
-        '<input type="submit" class="vsubmit submit" %s %s >',
-        $css_class_addcart_style,
-        $displaybuttontext
-    );
-
-    // Regular expression to find cart shortcodes in content
-    $pattern = "#\[wp_cart:.+:price:.+:end]#";
-    preg_match_all($pattern, $content, $matches);
-
-    // Process each found shortcode
-    foreach ($matches[0] as $match) {
-        $replacement = "";
-        $var_output = "";
-        $pos = strpos($match, ":var1");
-
-        /**
-         * Process Product Variations
-         * 
-         * Handles custom product variations like size, color, etc.
-         * Format: var1[Label|Option1|Option2|Option3]:
-         */
-        $isVariation = strpos($match, ":var");
-        if ($isVariation > 0) {
-            $match_tmp = $match;
-
-            $pattern = "#var.*\[.*]:#";
-            preg_match_all($pattern, $match_tmp, $matchesVar);
-
-            $allVariationArray = explode(":", $matchesVar[0][0]);
-
-            // Process each variation group
-            for ($i = 0; $i < sizeof($allVariationArray) - 1; $i++) {
-                preg_match(
-                    "/(?P<vname>\w+)\[([^\)]*)\].*/",
-                    $allVariationArray[$i],
-                    $variationMatches
-                );
-
-                $allVariationLabelArray = explode("|", $variationMatches[2]);
-                $variation_name = $allVariationLabelArray[0];
-
-                // Generate variation label
-                $var_output .=
-                    '<label class="lv-label ' .
-                    __UP_strtolower_utf8($variation_name) .
-                    '">' .
-                    esc_html($variation_name) .
-                    " :</label>";
-                $variationNameValue = $i + 1;
-
-                // Generate variation dropdown
-                $var_output .=
-                    '<select class="sv-select variation' .
-                    $variationNameValue .
-                    '" name="variation' .
-                    $variationNameValue .
-                    '" onchange="ReadForm (this.form, false);">';
-                    
-                // Add options to dropdown (skip first element which is the label)
-                for ($v = 1; $v < sizeof($allVariationLabelArray); $v++) {
-                    $var_output .=
-                        '<option value="' .
-                        esc_attr($allVariationLabelArray[$v]) .
-                        '">' .
-                        esc_html($allVariationLabelArray[$v]) .
-                        "</option>";
+            // Variations without price impact: var1[Label|a|b].
+            $variations = [];
+            if (preg_match_all('#:var\d*\[([^\]]*)\]#', $body, $var_matches)) {
+                foreach ($var_matches[1] as $var) {
+                    $values = explode("|", $var);
+                    $label = array_shift($values);
+                    $variations[] = ["label" => $label, "values" => $values];
                 }
-                $var_output .= "</select>" . $option_break;
-            }
-        }
-
-        /**
-         * Parse Shortcode Components
-         * 
-         * Extract product name, price, shipping, and other parameters
-         * from the shortcode string.
-         */
-        // Remove shortcode wrapper to get core data
-        $pattern = "[wp_cart:";
-        $m = str_replace($pattern, "", $match);
-        $pattern = "price:";
-        $m = str_replace($pattern, "", $m);
-        $pattern = "shipping:";
-        $m = str_replace($pattern, "", $m);
-        $pattern = ":end]";
-        $m = str_replace($pattern, "", $m);
-
-        $pieces = explode(":", $m);
-
-        // Generate product name display if enabled
-        if (
-            !empty(get_option("display_product_name")) &&
-            get_option("display_product_name") == 1
-        ) {
-            $product_name = '<span class="product_name">';
-            $product_name .= esc_html($pieces["0"]);
-            if (get_option("display_product_inline") == 1) {
-                $product_name .= " :";
-            }
-            $product_name .= "</span>";
-        } else {
-            $product_name = "";
-        }
-
-        $replacement .= $product_name;
-
-        // Start form generation
-        $replacement .=
-            '<form method="post" class="wpus-cart-button-form ' .
-            __UP_strtolower_utf8($pieces["0"]) .
-            '" action="" onsubmit="return ReadForm(this, true);">';
-
-        /**
-         * Quantity Input Generation
-         * 
-         * Creates quantity selector if enabled in settings,
-         * otherwise uses hidden field with default value of 1.
-         */
-        if (
-            get_option("display_quantity") &&
-            get_option("display_quantity") == 1
-        ) {
-            $replacement .=
-                '<label class="lp-label quantity">' .
-                get_option("qualtity_text") .
-                ' :</label><input type="text" name="quantity" value="1" size="4" >' .
-                $option_break;
-        } else {
-            $replacement .=
-                '<input type="hidden" name="quantity" value="1" >';
-        }
-
-        // Add any variation dropdowns
-        if (!empty($var_output)) {
-            $replacement .= $var_output;
-        }
-
-        // Add product name as hidden field
-        $replacement .=
-            '<input type="hidden" name="product" value="' .
-            esc_attr($pieces["0"]) .
-            '" >';
-
-        /**
-         * Price Variation Processing
-         * 
-         * Handles both fixed prices and price variations.
-         * Price variations format: [Label|Option1,Price1|Option2,Price2]
-         */
-        if (preg_match("/\[(?P<label>\w+)/", $pieces["1"])) {
-            // Process price variations
-            $priceVariation = str_replace("[", "", $pieces["1"]);
-            $priceVariation = str_replace("]", "", $priceVariation);
-            $priceVariationArray = explode("|", $priceVariation);
-            $variation_name = $priceVariationArray[0];
-            
-            $replacement .=
-                '<label class="lp-label ' .
-                __UP_strtolower_utf8($variation_name) .
-                '">' .
-                esc_html($variation_name) .
-                ' :</label><select class="sp-select price" name="price">';
-                
-            // Process each price option (skip first element which is label)
-            for ($i = 1; $i < sizeof($priceVariationArray); $i++) {
-                $priceDigitAndWordArray = explode(
-                    ",",
-                    $priceVariationArray[$i]
-                );
-
-                $replacement .=
-                    '<option value="' .
-                    esc_attr($priceDigitAndWordArray[0]) .
-                    "," .
-                    esc_attr(
-                        $priceDigitAndWordArray[1] .
-                            "." .
-                            $priceDigitAndWordArray[2]
-                    ) .
-                    '">' .
-                    esc_html($priceDigitAndWordArray[0]) .
-                    "</option>";
+                $body = preg_replace('#:var\d*\[[^\]]*\]#', "", $body);
             }
 
-            $replacement .= "</select>" . $option_break;
-        } elseif ($pieces["1"] != "") {
-            // Fixed price - add as hidden field
-            $replacement .=
-                '<input type="hidden" name="price" value="' .
-                esc_attr($pieces["1"]) .
-                '" >';
-        } else {
-            echo _("Error: no price configured");
-        }
-
-        /**
-         * Shipping Variation Processing
-         * 
-         * Similar to price variations but for shipping costs.
-         * Only processes if shipping is specified in shortcode.
-         */
-        if (strpos($match, ":shipping") > 0) {
-            if (preg_match("/\[(?P<label>\w+)/", $pieces["2"])) {
-                // Process shipping variations
-                $shippingVariation = str_replace("[", "", $pieces["2"]);
-                $shippingVariation = str_replace("]", "", $shippingVariation);
-                $shippingVariationArray = explode("|", $shippingVariation);
-                $variation_name = $shippingVariationArray[0];
-
-                $replacement .=
-                    '<label class="vs-label ' .
-                    __UP_strtolower_utf8($variation_name) .
-                    '">' .
-                    $variation_name .
-                    ' :</label><select class="sv-select shipping" name="shipping">';
-                    
-                // Process shipping options
-                for ($i = 1; $i < sizeof($shippingVariationArray); $i++) {
-                    $shippingDigitAndWordArray = explode(
-                        ",",
-                        $shippingVariationArray[$i]
-                    );
-                    $replacement .=
-                        '<option value="' .
-                        esc_attr($shippingDigitAndWordArray[0]) .
-                        "," .
-                        esc_attr($shippingDigitAndWordArray[1]) .
-                        '">' .
-                        esc_html($shippingDigitAndWordArray[0]) .
-                        "</option>";
-                }
-
-                $replacement .= "</select>" . $option_break;
-            } elseif ($pieces["2"] != "") {
-                // Fixed shipping cost
-                $replacement .=
-                    '<input type="hidden" name="shipping" value="' .
-                    esc_attr($pieces["2"]) .
-                    '" >';
+            if (!preg_match('#^(.*?):price:(.*?)(?::shipping:(.*))?$#s', $body, $parts)) {
+                return $match[0];
             }
-        }
 
-        /**
-         * Add Required Hidden Fields
-         * 
-         * These fields are necessary for proper cart processing
-         * and maintaining product links.
-         */
-        $replacement .=
-            '<input type="hidden" name="product_tmp" value="' .
-            esc_attr($pieces["0"]) .
-            '" >';
-            
-        // Add cart link for product page reference
-        if (!empty($post->ID)) {
-            $replacement .=
-                '<input type="hidden" name="cartLink" value="' .
-                get_permalink($post->ID) .
-                '" >';
-        }
-        
-        // Add cart action identifier and submit button
-        $replacement .= '<input type="hidden" name="addcart" value="1" >';
-        $replacement .= $addToCartButton;
-        $replacement .= "</form>";
-        
-        // Replace the shortcode with generated form
-        $content = str_replace($match, $replacement, $content);
-    }
+            // The editor may have turned quotes or dashes into entities.
+            $name = wp_strip_all_tags(html_entity_decode($parts[1], ENT_QUOTES, "UTF-8"));
+            $price = wp_strip_all_tags($parts[2]);
+            $shipping = isset($parts[3]) ? wp_strip_all_tags($parts[3]) : "";
 
-    return $content;
+            return wpussc_build_add_to_cart_form($name, $price, $shipping, $variations);
+        },
+        $content
+    );
 }
 
 /**
- * Legacy function for generating add-to-cart buttons programmatically
- * 
- * @deprecated This function needs refactoring for compatibility with print_wp_cart_action()
- * @todo Clean up this function and create compatibility with print_wp_cart_action
- * 
- * Generates a complete add-to-cart form for a specific product when called
- * directly from PHP code. Supports price and shipping variations.
- * 
+ * Returns an "Add to cart" form for a product. Meant to be called from theme templates.
+ *
  * @since 1.0.0
- * @param string $name Product name to display and use for cart identification
- * @param string|array $price Product price - can be fixed price or variation array
- * @param string|array $shipping Shipping cost - can be fixed cost or variation array (default: 0)
- * @return string Complete HTML form for adding the product to cart
- * 
- * @global object $post Current WordPress post object for generating cart links
+ * @param string           $name     Product name.
+ * @param string|int|float $price    Price, or a "[Label|Name,10|Name,20]" price variation.
+ * @param string|int|float $shipping Shipping cost, or a "[Label|Name,5|Name,9]" shipping variation.
+ * @return string Form HTML.
  */
 function print_wp_cart_button_for_product($name, $price, $shipping = 0)
 {
-    global $post;
-    $addToCartButton = "";
-    
-    // Define default internationalized text
-    $default_add_to_cart_str = __(
-        "Add to Cart",
-        "wp-ultra-simple-paypal-shopping-cart"
-    );
-
-    // Setup default button attributes
-    $displaybuttontext = sprintf(
-        ' name="%s" value="%s" alt="%s" ',
-        $default_add_to_cart_str,
-        $default_add_to_cart_str,
-        $default_add_to_cart_str
-    );
-
-    // Apply custom styling if enabled
-    if (get_option("use_custom_button") == "1") {
-        $addcart_button_name = get_option("addToCartButtonName");
-
-        if (empty($addcart_button_name)) {
-            $addcart_button_name = $default_add_to_cart_str;
-        }
-
-        $add_cartstyle = get_option("add_cartstyle");
-
-        if (!$add_cartstyle) {
-            $add_cartstyle = "wp_cart_button";
-        }
-
-        $css_class_addcart_style = " " . $add_cartstyle;
-
-        // Update button text with custom values
-        $displaybuttontext = sprintf(
-            ' name="%s" value="%s" alt="%s" ',
-            $addcart_button_name,
-            $addcart_button_name,
-            $addcart_button_name
-        );
-    }
-
-    // Generate the submit button HTML
-    $addToCartButton .= sprintf(
-        '<input type="submit" class="vsubmit submit %s" %s >',
-        $css_class_addcart_style,
-        $displaybuttontext
-    );
-
-    // Start form generation with product-specific class
-    $replacement =
-        '<form method="post" class="wpus-cart-button-form ' .
-        __UP_strtolower_utf8($name) .
-        '" action="" onsubmit="return ReadForm(this, true);">';
-        
-    // Add variations if provided (currently undefined variable - needs fixing)
-    if (!empty($var_output)) {
-        $replacement .= $var_output;
-    }
-
-    // Add basic product information
-    $replacement .=
-        '<input type="hidden" name="product" value="' .
-        esc_attr($name) .
-        '" >';
-    $replacement .= '<input type="hidden" name="quantity" value="1" >';
-
-    /**
-     * Price Processing Section
-     * 
-     * Handles both fixed prices and price variations.
-     * Price variations should be in format: [Label|Option1,Price1|Option2,Price2]
-     */
-    if (preg_match("/\[(?P<label>\w+)/", $price)) {
-        // Process price variations
-        $priceVariation = str_replace("[", "", $price);
-        $priceVariation = str_replace("]", "", $priceVariation);
-        $priceVariationArray = explode("|", $priceVariation);
-        $variation_name = $priceVariationArray[0];
-
-        $replacement .=
-            '<label class="vp-label ' .
-            __UP_strtolower_utf8($variation_name) .
-            '">' .
-            esc_html($variation_name) .
-            ' :</label><select class="sp-select price" name="price">';
-            
-        // Generate price options (skip first element which is the label)
-        for ($i = 1; $i < sizeof($priceVariationArray); $i++) {
-            $priceDigitAndWordArray = explode(",", $priceVariationArray[$i]);
-            $replacement .=
-                '<option value="' .
-                esc_attr($priceDigitAndWordArray[0]) .
-                "," .
-                esc_attr($priceDigitAndWordArray[1]) .
-                '">' .
-                esc_html($priceDigitAndWordArray[0]) .
-                "</option>";
-        }
-        $replacement .= "</select>";
-    } elseif ($price != "") {
-        // Fixed price - add as hidden field
-        $replacement .=
-            '<input type="hidden" name="price" value="' .
-            esc_attr($price) .
-            '" >';
-    } else {
-        echo _("Error: no price configured");
-    }
-
-    /**
-     * Shipping Processing Section
-     * 
-     * Handles shipping costs if provided. Supports both fixed costs and variations.
-     */
-    if ($shipping != "") {
-        if (preg_match("/\[(?P<label>\w+)/", $shipping)) {
-            // Process shipping variations
-            $shippingVariation = str_replace("[", "", $shipping);
-            $shippingVariation = str_replace("]", "", $shippingVariation);
-            $shippingVariationArray = explode("|", $shippingVariation);
-            $variation_name = $shippingVariationArray[0];
-
-            $replacement .=
-                '<label class="vs-label ' .
-                __UP_strtolower_utf8($variation_name) .
-                '">' .
-                esc_html($variation_name) .
-                ' :</label><select class="sv-select shipping" name="shipping">';
-                
-            // Generate shipping options
-            for ($i = 1; $i < sizeof($shippingVariationArray); $i++) {
-                $shippingDigitAndWordArray = explode(
-                    ",",
-                    $shippingVariationArray[$i]
-                );
-                $replacement .=
-                    '<option value="' .
-                    esc_attr($shippingDigitAndWordArray[0]) .
-                    "," .
-                    esc_attr($shippingDigitAndWordArray[1]) .
-                    '">' .
-                    esc_html($shippingDigitAndWordArray[0]) .
-                    "</option>";
-            }
-            $replacement .= "</select>";
-        } elseif ($shipping > 0) {
-            // Fixed shipping cost
-            $replacement .=
-                '<input type="hidden" name="shipping" value="' .
-                esc_attr($shipping) .
-                '" >';
-        }
-    }
-
-    // Add required hidden fields for cart processing
-    $replacement .=
-        '<input type="hidden" name="product_tmp" value="' .
-        esc_html($name) .
-        '" >';
-    $replacement .=
-        '<input type="hidden" name="cartLink" value="' .
-        get_permalink($post->ID) .
-        '" >';
-    $replacement .= '<input type="hidden" name="addcart" value="1" >';
-    $replacement .= $addToCartButton;
-    $replacement .= "</form>";
-
-    return $replacement;
+    return wpussc_build_add_to_cart_form($name, (string) $price, empty($shipping) ? "" : (string) $shipping);
 }
 
 /**
- * Future Enhancement Function Template
- * 
- * @todo Future implementation for enhanced product button generation
- * 
- * This commented code shows the planned structure for a more robust
- * product button generation function that would handle:
- * - Multiple data types for price (int, float, array)
- * - Multiple data types for shipping (int, float, array) 
- * - Product variations as strings or arrays
- * - Automatic shortcode generation and processing
- * 
- * The function would validate input types and generate appropriate
- * shortcode content to be processed by print_wp_cart_action().
+ * Returns an inline SVG icon. Icons are shipped with the plugin: nothing is
+ * loaded from a third party server.
+ *
+ * @since 6.0.0
+ * @param string $icon "reload" or "trash".
+ * @return string SVG markup.
  */
-/*
-function print_wp_cart_button_for_product($name, $price, $shipping=0, $variation='' ) {
-
-  // test if the price have variations
-  if ($price != '') {
-
-    if ( is_int($price) || is_float($price)) {
-      $pricevalue = round($price,2);
-    } elseif (is_array($price)) {
-
+function wpussc_icon($icon)
+{
+    $paths = [
+        "reload" => '<path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/>',
+        "trash" => '<path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9zm4 2v8h1.5v-8H10zm2.5 0v8H14v-8h-1.5z"/>',
+    ];
+    if (!isset($paths[$icon])) {
+        return "";
     }
-  }
-
-  // test if the shipping have variations
-  if ($shipping != '') {
-
-    if ( is_int($shipping) || is_float($shipping)) {
-      $shippingvalue = round($shipping,2);
-    } elseif (is_array($shipping)) {
-
-    }
-  }
-
-  // test if there is variations of the same product
-  if ($variation != '') {
-
-    if ( is_string($variation) ) {
-
-    } elseif (is_array($variation)) {
-
-    }
-  }
-
-  $content = "[wp_cart:".$name.":price:".$pricevalue.":shipping:".$shippingvalue.$variationvalue":end]";
-  print_wp_cart_action($content);
+    $legacy_class = $icon === "trash" ? "trash-button" : "reload-icon";
+    return '<svg class="wpussc-icon ' .
+        esc_attr($legacy_class) .
+        '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false">' .
+        $paths[$icon] .
+        "</svg>";
 }
-*/
 
 /**
  * WordPress Hooks and Filters Registration
@@ -1762,7 +1550,4 @@ add_shortcode(
     "always_show_wpus_shopping_cart",
     "us_always_show_cart_handler"
 );
-
-// Add JavaScript for form validation and processing
-add_action("wp_head", "wp_cart_add_read_form_javascript");
 

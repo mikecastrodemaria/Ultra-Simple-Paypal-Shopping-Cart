@@ -1055,3 +1055,20 @@ ol li ol {
     margin-bottom: 10px;
   }
 }
+
+/* Icons: rendered with the Dashicons font bundled with WordPress, nothing is loaded from a CDN. */
+ion-icon {
+  display: inline-block;
+  vertical-align: middle;
+}
+ion-icon::before {
+  font-family: dashicons;
+  font-size: 18px;
+  line-height: 1;
+}
+ion-icon[name="caret-forward"]::before {
+  content: "\f139";
+}
+ion-icon[name="alert-circle"]::before {
+  content: "\f534";
+}

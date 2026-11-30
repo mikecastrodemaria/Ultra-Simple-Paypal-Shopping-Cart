@@ -19,32 +19,25 @@ if (!defined('ABSPATH')) {
 	GNU General Public License for more details.
 */
 function show_wp_paypal_shopping_cart_widget($args) {
-	extract($args);
-	$emptyCartAllowDisplay = get_option('wpus_shopping_cart_empty_hide');
+	$args = wp_parse_args($args, array('before_widget' => '', 'after_widget' => '', 'before_title' => '', 'after_title' => ''));
 	$cart_title = get_option('wp_cart_title');
-	$cart_validation_url = get_option('cart_validate_url');
-
-	if(empty($cart_title)) $cart_title = __("Shopping Cart", "wp-ultra-simple-paypal-shopping-cart");
-
-	echo $before_widget;
-
-	if(cart_not_empty()) {
-		if(empty($cart_validation_url)) {
-			echo $before_title . $cart_title . $after_title;
-			echo print_wpus_shopping_cart("paypal","widget");
-		} else {
-			echo $before_title . $cart_title . $after_title;
-			echo print_wpus_shopping_cart("validate","widget");
-		}
-	} elseif($emptyCartAllowDisplay == "") {
-		echo $before_title . $cart_title . $after_title;
-		echo print_wpus_shopping_cart("paypal","widget");
+	if (empty($cart_title)) {
+		$cart_title = __("Shopping Cart", "wp-ultra-simple-paypal-shopping-cart");
 	}
 
-	echo $after_widget;
+	// Nothing is displayed for an empty cart when the "hide empty cart" option is set.
+	if (!cart_not_empty() && get_option('wpus_shopping_cart_empty_hide') != "") {
+		return;
+	}
+
+	// With a "3 steps" URL configured, a filled cart leads to the validation step first.
+	$step = (cart_not_empty() && !empty(get_option('cart_validate_url'))) ? "validate" : "paypal";
+
+	echo wp_kses_post($args['before_widget']);
+	echo wp_kses_post($args['before_title']) . esc_html($cart_title) . wp_kses_post($args['after_title']);
+	echo wp_kses(print_wpus_shopping_cart($step, "widget"), wpussc_allowed_html());
+	echo wp_kses_post($args['after_widget']);
 }
 
 //
 add_action('init', 'widget_wp_paypal_shopping_cart_init');
-
-?>
