@@ -864,10 +864,6 @@ function show_wp_cart_options_page()
        "Settings",
        "wp-ultra-simple-paypal-shopping-cart"
    ); ?></a></li>
-			<li><a href="#tabs-3"><?php esc_html_e(
-       "Readme",
-       "wp-ultra-simple-paypal-shopping-cart"
-   ); ?></a></li>
 			<li><a href="#tabs-4"><?php esc_html_e(
        "Discount Code",
        "wp-ultra-simple-paypal-shopping-cart"
@@ -1203,39 +1199,6 @@ function show_wp_cart_options_page()
        ); ?>
 						</blockquote>
 			</fieldset>
-		</div>
-
-		<?php
-  /**
-   * Load Parsedown library for Markdown rendering
-   * This section reads and displays the README.md file content
-   */
-  // Another plugin may already have loaded its own copy of the library.
-  if (!class_exists("Parsedown")) {
-      require_once plugin_dir_path(__FILE__) . "Parsedown.php";
-  }
-  $readme_path = plugin_dir_path(__FILE__) . "README.md";
-  if (file_exists($readme_path)) {
-      $parsedown = new Parsedown();
-      $readme_html = $parsedown->text(file_get_contents($readme_path));
-  }
-  ?>
-
-		<!-- 
-		TAB 3: README DOCUMENTATION
-		This tab displays the plugin's README file content parsed from Markdown
-		-->
-		<div id="tabs-3">
-			<h2>
-				<div id="icon-edit-comments" class="icon32"></div>
-				<?php esc_html_e(
-        "Ultra Simple PayPal Shopping Cart Read ME",
-        "wp-ultra-simple-paypal-shopping-cart"
-    ); ?>
-			</h2>
-			<div class="content">
-				<?php echo wp_kses($readme_html, wpussc_admin_allowed_html()); ?>
-			</div>
 		</div>
 
 		<?php
