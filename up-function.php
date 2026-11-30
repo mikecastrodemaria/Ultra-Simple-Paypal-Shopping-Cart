@@ -1,6 +1,6 @@
 <?php
 /*
-Supersonique Studio WP Functions
+Ultra Prod WP Functions
 Version: v1
 */
 // Prevent direct access to this file

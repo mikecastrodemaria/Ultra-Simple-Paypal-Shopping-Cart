@@ -1,11 +1,11 @@
 === Ultra Simple PayPal Shopping Cart ===
 Contributors: mikecastrodemaria
-Donate link: https://supersonique-studio.com
+Donate link: https://www.ultra-prod.com
 Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.0.0
+Stable tag: 6.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,12 +162,12 @@ Yes.
 == Screenshots ==
 
 * screenshot-1.png screenshot-2.png screenshot-3.png screenshot-4.png screenshot-5.png
-* Visit [the plugin site](http://www.supersonique-studio.com) for more screenshots.
+* Visit [the plugin site](https://www.ultra-prod.com) for more screenshots.
 * Support [WUSPSC forum](https://wordpress.org/support/plugin/wp-ultra-simple-paypal-shopping-cart).
 
 == Credits ==
 
-Copyright 2011-2026 by Mike Castro Demaria & Supersonique Studio Team
+Copyright 2011-2026 by Mike Castro Demaria & Ultra Prod Team
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -185,7 +185,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 == Changelog ==
 
-* More Changelog can be found at [Supersonique Studio forum](http://www.supersonique-studio.com/developpement-support/wp-ultra-simple-paypal-shopping-cart-group3/annoucements-and-updates-forum7/ "Ulra Prod forum").
+* More Changelog can be found at [Ultra Prod forum](https://www.ultra-prod.com/developpement-support/ "Ulra Prod forum").
 = 4.0.0 =
 * base improvement
 = 4.0.2 =
@@ -323,6 +323,9 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Bugfix : translations are loaded on "init" (WordPress 6.7+ notice), cart session is opened with hardened cookies only
 * Enhancement : uninstall routine, removal of the scaffold folders and duplicate images, tested with WordPress 7.1
 
+= V6.0.1 =
+* Enhancement : the plugin is now published by Ultra Prod SAS (author, support and website links)
+
 == External services ==
 
 This plugin sends your customers to PayPal to pay, and talks to PayPal to confirm payments.
@@ -333,6 +336,9 @@ This plugin sends your customers to PayPal to pay, and talks to PayPal to confir
 PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.com/legalhub/useragreement-full), [privacy policy](https://www.paypal.com/legalhub/privacy-full).
 
 == Upgrade Notice ==
+
+= 6.0.1 =
+Publisher details updated (Ultra Prod SAS). No functional change since 6.0.0.
 
 = 6.0.0 =
 Security and feature release: signed prices, protected cart actions, safer PayPal notifications, Gutenberg blocks and Elementor widgets. Requires WordPress 6.2. Backup your site first.

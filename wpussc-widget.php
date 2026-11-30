@@ -1,6 +1,6 @@
 <?php
 /*
-Supersonique Studio WPUSSC Widget
+Ultra Prod WPUSSC Widget
 Version: v1.3.5
 */
 // Prevent direct access to this file

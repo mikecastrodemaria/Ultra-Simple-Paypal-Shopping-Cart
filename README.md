@@ -1,12 +1,12 @@
 # Ultra Simple PayPal Shopping Cart
 
 Contributors: mikecastrodemaria , franckmaussand  
-Donate link: <a href="http://www.supersonique-studio.com" target="_blank">supersonique-studio.com</a>  
+Donate link: <a href="https://www.ultra-prod.com" target="_blank">ultra-prod.com</a>  
 Tags: shopping cart, ecommerce, checkout, payments, block  
 Requires at least: 6.2  
 Requires PHP: 7.2  
 Tested up to: 7.1  
-Stable tag: 6.0.0  
+Stable tag: 6.0.1  
 License: GPLv2 or later  
   
 A Paypal Shopping Cart solution, simple way to add products and carts everywhere you like to your WordPress. All that is required is placing a shortcode.  
@@ -125,7 +125,7 @@ You're ready to sell!
 
 ## Credits
 
-Copyright 2011-2014 by Mike Castro Demaria & Supersonique Studio Team
+Copyright 2011-2014 by Mike Castro Demaria & Ultra Prod Team
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -145,7 +145,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
 
 ### Changelog — Ultra Simple PayPal Shopping Cart
 
-More changelog can be found at the [Supersonique Studio forum](http://www.supersonique-studio.com)
+More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com)
 
 #### = 4.0.0 =
 - base improvement  
@@ -320,6 +320,9 @@ More changelog can be found at the [Supersonique Studio forum](http://www.supers
 - **Bugfix**: two "Add to cart" tags on the same line were merged, PHP 8 warnings on price variations
 - **Bugfix**: translations are loaded on "init" (WordPress 6.7+ notice), cart session is opened with hardened cookies only
 - **Enhancement**: uninstall routine, removal of the scaffold folders and duplicate images, tested with WordPress 7.1
+
+#### = V6.0.1 =
+- **Enhancement**: the plugin is now published by Ultra Prod SAS (author, support and website links)
 
 ## Upgrade Notice  
   

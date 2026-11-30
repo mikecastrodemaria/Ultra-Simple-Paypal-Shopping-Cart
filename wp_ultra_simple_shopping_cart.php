@@ -3,19 +3,19 @@
  * Plugin Name: Ultra Simple PayPal Shopping Cart
  * Plugin URI: https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/
  * Description: Add a shopping cart and "Add to cart" buttons to any post or page with a shortcode, a block or an Elementor widget, and let your customers pay with PayPal. Price, shipping and custom variations, discount codes, VAT, sandbox mode.
- * Version: 6.0.0
+ * Version: 6.0.1
  * Requires at least: 6.2
  * Requires PHP: 7.2
- * Author: Mike Castro Demaria
- * Author URI: https://supersonique-studio.com
+ * Author: Ultra Prod SAS
+ * Author URI: https://www.ultra-prod.com
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wp-ultra-simple-paypal-shopping-cart
  * Domain Path: /languages
  *
  * @package WP_Ultra_Simple_PayPal_Shopping_Cart
- * @author Mike Castro Demaria
- * @copyright 2011-2026 Supersonique Studio
+ * @author Ultra Prod SAS
+ * @copyright 2011-2026 Mike Castro Demaria & Ultra Prod SAS
  * @license GPL-2.0-or-later
  */
 
@@ -110,7 +110,7 @@ add_filter("plugin_action_links_" . plugin_basename(__FILE__), "wuspsc_settings_
 
 // Plugin version constant - used for cache busting and compatibility checks
 if (!defined("WUSPSC_VERSION")) {
-    define("WUSPSC_VERSION", "6.0.0");
+    define("WUSPSC_VERSION", "6.0.1");
 }
 
 // Base URL for the plugin directory - used for including assets

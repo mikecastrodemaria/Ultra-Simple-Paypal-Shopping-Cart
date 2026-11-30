@@ -1,5 +1,8 @@
 Ultra Simple PayPal Shopping Cart
-Mike Castro Demaria & Supersonique Studio Team
+Mike Castro Demaria & Ultra Prod Team
+= V6.0.1 =
+* Enhancement : the plugin is now published by Ultra Prod SAS (author, support and website links)
+
 = V6.0.0 =
 * New : 8 Gutenberg blocks (cart, add to cart, simple / double / price / shipping variations, validation step, customer form)
 * New : 8 Elementor widgets matching the blocks, loaded only when Elementor is active

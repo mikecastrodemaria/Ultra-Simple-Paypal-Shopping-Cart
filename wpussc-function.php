@@ -1,7 +1,7 @@
 <?php
 
 /**
-Supersonique Studio WPUSSC Functions
+Ultra Prod WPUSSC Functions
 Version: v1.4.1
  */
 /**

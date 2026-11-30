@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Supersonique Studio WPUSSC Admin Options
+ * Ultra Prod WPUSSC Admin Options
  * Version: v1.5
  * 
  * This file handles the admin settings and configuration options 
@@ -901,7 +901,7 @@ function show_wp_cart_options_page()
         "For information, updates and detailed documentation, please visit:",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?>
-				<a href="https://www.supersonique-studio.com">supersonique-studio.com</a>
+				<a href="https://www.ultra-prod.com">ultra-prod.com</a>
 			</p>
 
 			<p>
@@ -909,8 +909,8 @@ function show_wp_cart_options_page()
         "For support, please contact us:",
         "wp-ultra-simple-paypal-shopping-cart"
     ); ?>
-				<a href="https://supersonique-studio.com/contact/">
-					<?php esc_html_e("Supersonique Studio Support", "wp-ultra-simple-paypal-shopping-cart"); ?>
+				<a href="https://www.ultra-prod.com/live-ultra-prod-staff-support/">
+					<?php esc_html_e("Ultra Prod Support", "wp-ultra-simple-paypal-shopping-cart"); ?>
 				</a>
 			</p>
 
@@ -1185,7 +1185,7 @@ function show_wp_cart_options_page()
 						</h3>
 						<blockquote>
 							<em><strong>
-									<a title="Live Supersonique Studio Support" href="https://supersonique-studio.com/contact/" target="_blank">
+									<a title="Live Ultra Prod Support" href="https://www.ultra-prod.com/live-ultra-prod-staff-support/" target="_blank">
 										<?php esc_html_e("Live Support", "wp-ultra-simple-paypal-shopping-cart"); ?>
 									</a>
 								</strong></em>
@@ -1198,7 +1198,7 @@ function show_wp_cart_options_page()
      "wp-ultra-simple-paypal-shopping-cart"
  ); ?><br>
 							<?php esc_html_e(
-           "Professional support provided by the Supersonique Studio team.",
+           "Professional support provided by the Ultra Prod team.",
            "wp-ultra-simple-paypal-shopping-cart"
        ); ?>
 						</blockquote>
@@ -1244,7 +1244,7 @@ function show_wp_cart_options_page()
 
   // Prepare external link for marketing section
   $eceurl =
-      '<a href="https://supersonique-studio.com" target="_blank">Supersonique-Studio.com</a>';
+      '<a href="https://www.ultra-prod.com" target="_blank">Ultra-Prod.com</a>';
 
   /**
    * TAB 5: MARKETING AND DONATION SECTION
@@ -1257,10 +1257,10 @@ function show_wp_cart_options_page()
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
       '</h2>
-<div id="supersonique">
+<div id="ultra-prod">
 <p>' .
       sprintf(
-          /* translators: %s: link to the Supersonique Studio website. */
+          /* translators: %s: link to the Ultra Prod website. */
           __(
               "Have a look on %s if you like sell on major marketplaces worldwide. We offer fix prices, and a huge expertise to help you to put your products UP to market.",
               "wp-ultra-simple-paypal-shopping-cart"
@@ -1268,9 +1268,7 @@ function show_wp_cart_options_page()
           $eceurl
       ) .
       '</p>
-<a href="https://supersonique-studio.com"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
-      'supersonique-H.png"></a>
+<a href="https://www.ultra-prod.com">Ultra-Prod.com</a>
 </div>
 
 <!-- Plugin Rating and Donation Request Section -->
@@ -1291,7 +1289,7 @@ function show_wp_cart_options_page()
       '
 	' .
       __(
-          'After more than 100,000 downloads, <a href="https://www.supersonique-studio.com">only less that 30 users donate</a>.',
+          'After more than 100,000 downloads, <a href="https://www.ultra-prod.com">only less that 30 users donate</a>.',
           "wp-ultra-simple-paypal-shopping-cart"
       ) .
       '
@@ -2069,7 +2067,7 @@ jQuery(document).ready(function($) {
 				<p><?php esc_html_e(
         "Just ask on",
         "wp-ultra-simple-paypal-shopping-cart"
-    ); ?> <a target="_blank" href="https://supersonique-studio.com/contact/"><?php esc_html_e(
+    ); ?> <a target="_blank" href="https://www.ultra-prod.com/live-ultra-prod-staff-support/"><?php esc_html_e(
      "WUSPSC Forum",
      "wp-ultra-simple-paypal-shopping-cart"
  ); ?></a>.
@@ -2082,11 +2080,11 @@ jQuery(document).ready(function($) {
 				<p><?php esc_html_e(
         "We can provide you \"Live Support\" for all your WordPress or Prestashop needs!",
         "wp-ultra-simple-paypal-shopping-cart"
-    ); ?> <a target="_blank" href="https://supersonique-studio.com/contact/"><?php esc_html_e(
-     "click on Supersonique Studio Live Support",
+    ); ?> <a target="_blank" href="https://www.ultra-prod.com/live-ultra-prod-staff-support/"><?php esc_html_e(
+     "click on Ultra Prod Live Support",
      "wp-ultra-simple-paypal-shopping-cart"
  ); ?></a>. <?php esc_html_e(
-    "Support provided by Supersonique Studio Staff.",
+    "Support provided by Ultra Prod Staff.",
     "wp-ultra-simple-paypal-shopping-cart"
 ); ?>
 				<p>

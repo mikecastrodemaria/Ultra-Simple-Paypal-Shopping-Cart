@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Supersonique Studio WPUSSC Discount Codes
+ * Ultra Prod WPUSSC Discount Codes
  * Version: v1.0.0
  *
  * This program is free software; you can redistribute it
