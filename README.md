@@ -1,12 +1,13 @@
-# Wordpress-Ultra-Simple-Paypal-Shopping-Cart
+# Ultra Simple PayPal Shopping Cart
 
 Contributors: mikecastrodemaria , franckmaussand  
-Donate link: <a href="http://www.supersonique-studio.com" target="_blank">supersonique-studio.com</a>  
-Tags: shop, cart, checkout, e-shop, e-commerce, shopping, cart, paypal, sell, store, payments, widget, products, service, selling, ecommerce, shopping cart  
-Requires at least: 2.6  
-Tested up to: 6.5.5  
-Stable tag: trunk  
-License: GPLv3 or later  
+Donate link: <a href="https://www.ultra-prod.com" target="_blank">ultra-prod.com</a>  
+Tags: shopping cart, ecommerce, checkout, payments, block  
+Requires at least: 6.2  
+Requires PHP: 7.2  
+Tested up to: 7.1  
+Stable tag: 6.0.1  
+License: GPLv2 or later  
   
 A Paypal Shopping Cart solution, simple way to add products and carts everywhere you like to your WordPress. All that is required is placing a shortcode.  
 
@@ -14,10 +15,10 @@ A Paypal Shopping Cart solution, simple way to add products and carts everywhere
 
 ### Introduction
 
-WordPress Ultra Simple Paypal Shopping Cart allows you to add an 'Add to Cart' button on any posts or pages. It also allows you to add/display the shopping cart on any post or page or sidebar easily.
+Ultra Simple PayPal Shopping Cart allows you to add an 'Add to Cart' button on any posts or pages. It also allows you to add/display the shopping cart on any post or page or sidebar easily.
 The shopping cart shows the user what they currently have in the cart and allows them to remove the items. You can also add a form between the cart validation and the paypal submit if you choose a 3 step process.
 
-WP Ultra simple Paypal Cart Plugin, interfaces with the Paypal sandbox to allow for testing. You need to set up a developer test account for the sandbox at Paypal. Simply put you paypal sandbox merchant
+Ultra Simple PayPal Shopping Cart, interfaces with the Paypal sandbox to allow for testing. You need to set up a developer test account for the sandbox at Paypal. Simply put you paypal sandbox merchant
 email address in the admin panel, and click the 'test' radio button.
 Other new features include, Price Variations, interface text's personalization, CSS call for the 'Add to cart button' and many other improvements, including bug correction too.
 
@@ -30,7 +31,7 @@ To style the 'add to cart' button use cart button class style in the admin. Eg.
 
 These are old videos, but still useful
 
-For support and updates, please visit <a href="https://wordpress.org/support/plugin/wp-ultra-simple-paypal-shopping-cart/" target="_blank" title="go to WordPress Ultra Simple Paypal Shopping Cart forum">WordPress Ultra Simple Paypal Shopping Cart Support Forum</a>
+For support and updates, please visit <a href="https://wordpress.org/support/plugin/wp-ultra-simple-paypal-shopping-cart/" target="_blank" title="go to Ultra Simple PayPal Shopping Cart forum">Ultra Simple PayPal Shopping Cart Support Forum</a>
 
 ### Extensive payment options
 
@@ -103,7 +104,7 @@ You're ready to sell!
 
 ### Manual Installation
 
-Upload the WordPress Ultra Simple Paypal Shopping Cart plugin to your WordPress plugin directory, activate it, put payment's shortcode to your posts or pages, and add cart's shortcode or widget.
+Upload the Ultra Simple PayPal Shopping Cart plugin to your WordPress plugin directory, activate it, put payment's shortcode to your posts or pages, and add cart's shortcode or widget.
 You're ready to sell!
 
 1. Unzip and Upload the folder 'wordpress-paypal-shopping-cart' to the '/wp-content/plugins/' directory
@@ -124,7 +125,7 @@ You're ready to sell!
 
 ## Credits
 
-Copyright 2011-2014 by Mike Castro Demaria & Supersonique Studio Team
+Copyright 2011-2014 by Mike Castro Demaria & Ultra Prod Team
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -142,9 +143,9 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
 
 ## Changelog
 
-### Changelog — WP Ultra Simple PayPal Shopping Cart
+### Changelog — Ultra Simple PayPal Shopping Cart
 
-More changelog can be found at the [Supersonique Studio forum](http://www.supersonique-studio.com)
+More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com)
 
 #### = 4.0.0 =
 - base improvement  
@@ -295,6 +296,33 @@ More changelog can be found at the [Supersonique Studio forum](http://www.supers
 
 #### = V5.0.2 =
 - Responsive CSS
+
+#### = V5.1.0 =
+- **Security**: PayPal IPN validation over HTTPS with certificate verification, SQL injection and PHP 8 fixes, logs moved to a private directory
+- **Security**: CSRF protection (nonce) and capability checks on all discount code admin actions
+- **Security**: hardened session cookies (HttpOnly, Secure, SameSite=Lax), XSS escaping in cart output, ABSPATH guards on all files
+- **Bugfix**: discount codes table no longer dropped (data loss) on plugin reactivation
+- **Cleanup**: repository hygiene (.svn metadata, debug.log, backups removed)
+
+#### = V6.0.0 =
+- **New**: 8 Gutenberg blocks (cart, add to cart, simple / double / price / shipping variations, validation step, customer form)
+- **New**: 8 Elementor widgets matching the blocks, loaded only when Elementor is active
+- **New**: built-in customer details form for the 3 steps checkout (block, Elementor widget and [wpussc_checkout_form] shortcode), with optional e-mail notification
+- **New**: plugin renamed "Ultra Simple PayPal Shopping Cart" (the plugin folder, the text domain and your settings do not change)
+- **Security**: prices and shipping costs of "Add to cart" forms are signed by the site, an edited price is refused
+- **Security**: every cart action (add, update, remove, discount code) is protected by a nonce
+- **Security**: the PayPal IPN listener now runs inside WordPress (no more direct file access), checks the receiver and the paid amount against the cart, and e-mails the administrator when they do not match
+- **Security**: discount amounts are recomputed from the cart on every display, and discount usage is counted once the payment is verified
+- **Security**: escaping of the settings page and of the cart output, settings values are unslashed and sanitized
+- **Security**: icons are bundled with the plugin, nothing is loaded from a third party CDN any more
+- **Bugfix**: settings checkboxes were all saved with the value of the "collect address" checkbox
+- **Bugfix**: shipping costs with decimals were truncated, shipping variations were ignored in the cart total
+- **Bugfix**: two "Add to cart" tags on the same line were merged, PHP 8 warnings on price variations
+- **Bugfix**: translations are loaded on "init" (WordPress 6.7+ notice), cart session is opened with hardened cookies only
+- **Enhancement**: uninstall routine, removal of the scaffold folders and duplicate images, tested with WordPress 7.1
+
+#### = V6.0.1 =
+- **Enhancement**: the plugin is now published by Ultra Prod SAS (author, support and website links)
 
 ## Upgrade Notice  
   

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Supersonique Studio WPUSSC Discount Codes
+ * Ultra Prod WPUSSC Discount Codes
  * Version: v1.0.0
  *
  * This program is free software; you can redistribute it
@@ -13,6 +13,13 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  */
+// Prevent direct access to this file
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- discount codes live in the plugin's own table: no core API, every query is prepared, and a code must be read fresh so its usage limit is enforced.
+
 
 /**
  * Creates the discount codes table when the plugin is activated.
@@ -30,8 +37,8 @@ function wpussc_create_discount_table()
     global $wpdb;
     $table_name = $wpdb->prefix . "wpussc_discount_codes";
 
-    // Drop the table if it already exists to avoid conflicts during reinstallation
-    $wpdb->query("DROP TABLE IF EXISTS $table_name");
+    // dbDelta() creates the table if missing and safely upgrades existing
+    // structures without destroying existing discount code data.
 
     $charset_collate = $wpdb->get_charset_collate();
     
@@ -57,7 +64,7 @@ function wpussc_create_discount_table()
 }
 
 // Register activation hook to create the discount table when plugin is activated
-register_activation_hook(__FILE__, "wpussc_create_discount_table");
+
 
 /**
  * Validates a discount code against various criteria.
@@ -81,7 +88,8 @@ function wpussc_validate_discount_code($code, $cart_total = null)
     // Retrieve the discount code from database (only active codes)
     $discount = $wpdb->get_row(
         $wpdb->prepare(
-            "SELECT * FROM $table_name WHERE code = %s AND status = 'active'",
+            "SELECT * FROM %i WHERE code = %s AND status = 'active'",
+            $table_name,
             $code
         )
     );
@@ -138,6 +146,7 @@ function wpussc_validate_discount_code($code, $cart_total = null)
         return [
             "valid" => false,
             "message" => sprintf(
+                /* translators: %s: minimum purchase amount. */
                 __(
                     "This code requires a minimum purchase of %s",
                     "wp-ultra-simple-paypal-shopping-cart"
@@ -227,7 +236,8 @@ function wpussc_increment_discount_usage($code)
     // Increment the usage count by 1 for the specified discount code
     $wpdb->query(
         $wpdb->prepare(
-            "UPDATE $table_name SET usage_count = usage_count + 1 WHERE code = %s",
+            "UPDATE %i SET usage_count = usage_count + 1 WHERE code = %s",
+            $table_name,
             $code
         )
     );
@@ -251,7 +261,7 @@ function wpussc_get_all_discount_codes()
 
     // Return all discount codes ordered by creation date (newest first)
     return $wpdb->get_results(
-        "SELECT * FROM $table_name ORDER BY date_created DESC"
+        $wpdb->prepare("SELECT * FROM %i ORDER BY date_created DESC", $table_name)
     );
 }
 
@@ -291,7 +301,8 @@ function wpussc_add_discount_code(
     // Check if the discount code already exists to prevent duplicates
     $exists = $wpdb->get_var(
         $wpdb->prepare(
-            "SELECT COUNT(*) FROM $table_name WHERE code = %s",
+            "SELECT COUNT(*) FROM %i WHERE code = %s",
+            $table_name,
             $code
         )
     );
@@ -341,7 +352,7 @@ function wpussc_delete_discount_code($id)
 
     // Delete the discount code by its ID
     return $wpdb->query(
-        $wpdb->prepare("DELETE FROM $table_name WHERE id = %d", $id)
+        $wpdb->prepare("DELETE FROM %i WHERE id = %d", $table_name, $id)
     );
 }
 
@@ -418,7 +429,7 @@ function wpussc_init_discount_options()
 }
 
 // Initialize the discount options when the plugin loads
-wpussc_init_discount_options();
+add_action("init", "wpussc_init_discount_options", 0);
 
 /**
  * Checks if a specified table exists in the WordPress database.
@@ -436,19 +447,5 @@ function wpussc_get_is_table_valid($table)
 {
     global $wpdb;
     $table_name = $wpdb->prefix . $table;
-
-    // Query the information_schema to check if the table exists in the current database
-    $query = $wpdb->prepare(
-        "SELECT COUNT(*)
-        FROM information_schema.tables
-        WHERE table_schema = %s
-        AND table_name = %s",
-        DB_NAME,
-        $table_name
-    );
-
-    $result = $wpdb->get_var($query);
-
-    // Return true if the table exists (even if empty), false otherwise
-    return !empty($result);
+    return $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table_name))) === $table_name;
 }

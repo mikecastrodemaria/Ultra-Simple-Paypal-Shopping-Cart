@@ -1,5 +1,38 @@
-WordPress Ultra Simple Paypal Shopping Cart
-Mike Castro Demaria & Supersonique Studio Team
+Ultra Simple PayPal Shopping Cart
+Mike Castro Demaria & Ultra Prod Team
+= V6.0.1 =
+* Enhancement : the plugin is now published by Ultra Prod SAS (author, support and website links)
+
+= V6.0.0 =
+* New : 8 Gutenberg blocks (cart, add to cart, simple / double / price / shipping variations, validation step, customer form)
+* New : 8 Elementor widgets matching the blocks, loaded only when Elementor is active
+* New : built-in customer details form for the 3 steps checkout (block, Elementor widget and [wpussc_checkout_form] shortcode), with optional e-mail notification
+* New : plugin renamed "Ultra Simple PayPal Shopping Cart" (the plugin folder, the text domain and your settings do not change)
+* Security : prices and shipping costs of "Add to cart" forms are signed by the site, an edited price is refused
+* Security : every cart action (add, update, remove, discount code) is protected by a nonce
+* Security : the PayPal IPN listener now runs inside WordPress (no more direct file access), checks the receiver and the paid amount against the cart, and e-mails the administrator when they do not match
+* Security : discount amounts are recomputed from the cart on every display, and discount usage is counted once the payment is verified
+* Security : escaping of the settings page and of the cart output, settings values are unslashed and sanitized
+* Security : icons are bundled with the plugin, nothing is loaded from a third party CDN any more
+* Bugfix : settings checkboxes were all saved with the value of the "collect address" checkbox
+* Bugfix : shipping costs with decimals were truncated, shipping variations were ignored in the cart total
+* Bugfix : two "Add to cart" tags on the same line were merged, PHP 8 warnings on price variations
+* Bugfix : translations are loaded on "init" (WordPress 6.7+ notice), cart session is opened with hardened cookies only
+* Enhancement : uninstall routine, removal of the scaffold folders and duplicate images, tested with WordPress 7.1
+
+= V5.1.0 =
+* Security : PayPal IPN handler rewritten - validation over HTTPS with certificate verification (wp_remote_post, sslverify), replaces insecure plaintext fsockopen to port 80
+* Security : fix SQL injection in PayPal IPN affiliate sale queries (wpdb->prepare / wpdb->insert)
+* Security : fix PHP 8 fatal error in IPN validation (removed deprecated eregi())
+* Security : IPN debug logs moved to the private uploads directory (uploads/wpussc-logs/) protected by .htaccess instead of the publicly accessible plugin folder
+* Security : add CSRF protection (nonce) and capability check (manage_options) to all discount code admin actions (add, edit, delete, settings)
+* Security : harden session cookies (HttpOnly, Secure in HTTPS, SameSite=Lax)
+* Security : escape discount error message output (XSS) and sanitize session-stored discount values
+* Security : add ABSPATH guards to all included plugin files to block direct access
+* Bugfix : discount codes table is no longer dropped (data loss) on plugin reactivation - dbDelta only
+* Enhancement : remove deprecated unused function no_notice_get_permalink()
+* Enhancement : repository cleanup (remove .svn metadata, .DS_Store, debug.log, translation backups) and add .gitignore
+* Enhancement : PHP 8 compatibility audit - fix unsafe price parsing (strpos on null / undefined explode offset), add PHP 8.0-8.3 lint workflow (GitHub Actions)
 
 = V4.5.2 =
 * Enhancement : new code cleaning

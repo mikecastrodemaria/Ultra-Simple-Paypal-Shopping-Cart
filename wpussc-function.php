@@ -1,7 +1,7 @@
 <?php
 
 /**
-Supersonique Studio WPUSSC Functions
+Ultra Prod WPUSSC Functions
 Version: v1.4.1
  */
 /**
@@ -15,8 +15,10 @@ Version: v1.4.1
 	GNU General Public License for more details.
  */
 
-/** Plugin prefix for WP Ultra Simple Shopping Cart */
-$__UP_plug_prefix = "wpussc";
+// Prevent direct access to this file
+if (!defined('ABSPATH')) {
+	exit;
+}
 
 /**
  * Encodes special HTML characters to prevent XSS attacks
@@ -65,17 +67,25 @@ function jasonwoof_enc_attr($str)
  * @param string $str The string to format as integer
  * @return string The sanitized integer string (minimum value: '1')
  */
+function wpussc_sanitize_quantity($str)
+{
+	// Remove all non-digits, then leading zeros
+	$str = ltrim(preg_replace('|[^0-9]|', '', (string) $str), '0');
+
+	// Default to 1 if no digits remain
+	return $str === '' ? '1' : $str;
+}
+
+/**
+ * Former name of wpussc_sanitize_quantity(), kept for themes calling it.
+ *
+ * @deprecated 6.0.0 Use wpussc_sanitize_quantity().
+ * @param string $str The string to format as integer
+ * @return string The sanitized integer string (minimum value: '1')
+ */
 function jasonwoof_format_int_1($str)
 {
-	// Remove all non-digits using regex
-	$str = preg_replace('|[^0-9]|', '', $str);
-	// Remove leading zeros but preserve the last digit
-	$str = preg_replace('|^0*([0-9])|', '\1', $str);
-	// Default to 1 if no digits remain
-	if ($str == '') {
-		return '1';
-	}
-	return $str;
+	return wpussc_sanitize_quantity($str);
 }
 
 /**
@@ -94,7 +104,6 @@ function do_price($val)
 	if (is_float($val) || is_int($val)) {
 		// Get currency format from WordPress options
 		$format = get_option('cart_payment_currency');
-		echo $format;
 		// Set locale for monetary formatting
 		setlocale(LC_MONETARY, $format);
 		// Format price to 2 decimal places with dot separator
@@ -152,26 +161,6 @@ function validate_wpus_shopping_cart_handler()
 }
 
 /**
- * Safe permalink retrieval with null check
- * 
- * @deprecated This function needs to be updated
- * @param mixed $post The post object or ID to get permalink for
- * @return string The permalink URL or empty string if post is invalid
- */
-function no_notice_get_permalink($post)
-{
-	// Check if post parameter is empty or null
-	if (empty($post)) {
-		$permlink = '';
-	} else {
-		// Get permalink using WordPress function
-		$permlink = get_permalink($post);
-	}
-
-	return $permlink;
-}
-
-/**
  * Processes content to replace shopping cart placeholder with actual cart
  * 
  * Searches for the HTML comment placeholder "<!--show-wp-shopping-cart-->"
@@ -210,52 +199,38 @@ function shopping_cart_show($content)
  */
 function reset_wp_cart()
 {
-	// Get current cart products from session
-	$products = $_SESSION['ultraSimpleCart'];
-
-	// If cart is already empty, just clear session variables
-	if (empty($products)) {
-		unset($_SESSION['ultraSimpleCart']);
-		// Also reset discount codes (French comment: Réinitialiser également les codes de réduction)
-		unset($_SESSION['wpussc_discount_code']);
-		unset($_SESSION['wpussc_discount_amount']);
-		return;
-	}
-	
-	// Remove each product from the cart array
-	foreach ($products as $key => $item) {
-		unset($products[$key]);
-	}
-
-	// Update session with empty cart
-	$_SESSION['ultraSimpleCart'] = $products;
-	// Also reset discount codes (French comment: Réinitialiser également les codes de réduction)
+	unset($_SESSION['ultraSimpleCart']);
 	unset($_SESSION['wpussc_discount_code']);
 	unset($_SESSION['wpussc_discount_amount']);
+	unset($_SESSION['wpussc_order']);
 }
 
 /**
- * Converts a price string to float value
- * 
- * Simple price parsing function that converts string representation
- * of a price to a float value. Contains commented legacy code for
- * handling comma-separated price formats.
- * 
- * @param string $pricestr The price string to convert
- * @return float The price as a float value
+ * Converts a price value to a float
+ *
+ * Accepts a plain amount ("12.50") as well as the "Label,12.50" notation
+ * submitted by price and shipping dropdowns.
+ *
+ * @param string|int|float $pricestr The price value to convert
+ * @return float The price as a non negative float
  */
 function get_the_price($pricestr)
 {
-	// Legacy code for handling comma-separated prices (commented out)
-	// $pos = stripos($pricestr, ",");
-	// $price = (int) $pricestr;
-	// if ($pos !== false) {
-	// 	$pricearray = explode(",", $pricestr);
-	// 	$price = $pricearray[1];
-	// }
-	
-	// Simply convert string to float
-	return (float)$pricestr;
+	if (is_int($pricestr) || is_float($pricestr)) {
+		return max(0.0, (float) $pricestr);
+	}
+
+	$pricestr = (string) $pricestr;
+	$pos = strrpos($pricestr, ',');
+	if ($pos !== false && !is_numeric(str_replace(',', '.', $pricestr))) {
+		// "Label,12.50": the amount follows the last comma
+		$pricestr = substr($pricestr, $pos + 1);
+	} else {
+		// "12,50" typed with a decimal comma
+		$pricestr = str_replace(',', '.', $pricestr);
+	}
+
+	return max(0.0, round((float) $pricestr, 2));
 }
 
 /**
@@ -270,32 +245,20 @@ function get_the_price($pricestr)
  */
 function get_the_name($namestr)
 {
-	// Clean the name of the item to have a better display
-	// Check if name contains variations in parentheses using regex
-	if (preg_match("/\(([^\)]*)\).*/", $namestr, $matched)) {
-		// Split the matched content by comma to get variation options
-		$namearray = explode(",", $matched[1]);
-		// Replace the full matched content with just the first option
-		$name = str_ireplace($matched[1], $namearray[0], $namestr);
+	$namestr = (string) $namestr;
 
-		// Handle multiple variations separated by ")("
-		$nameVariationArray = explode(")(", $name);
+	// "Tee(Large,3.10)(fast,10.5)" becomes "Tee(Large - fast)": each variation
+	// keeps its label only, the amount after the comma is not shown.
+	$name = preg_replace_callback(
+		'/\(([^()]*)\)/',
+		function ($matched) {
+			$parts = explode(',', $matched[1]);
+			return '(' . trim($parts[0]) . ')';
+		},
+		$namestr
+	);
 
-		// Process each variation segment (legacy code - currently unused)
-		foreach ($nameVariationArray as $item) {
-			$nameSmallArray = explode(",", $item);
-			// Legacy code commented out:
-			//$name = str_ireplace ( $matched[1] , $namearray[0], $nameSmallArray );
-		}
-
-		// Replace ")(" separators with cleaner " - " format
-		$name = str_ireplace(")(", " - ", $name);
-	} else {
-		// If no variations found, use original name
-		$name = $namestr;
-	}
-
-	return $name;
+	return str_replace(')(', ' - ', $name);
 }
 
 /**
@@ -337,7 +300,7 @@ function get_the_empty_cart_content()
 
 	// Add "visit shop" link if URL is configured
 	if (!empty($cart_products_page_url)) {
-		$output .= '<a rel="nofollow" href="' . $cart_products_page_url . '">' . $wp_cart_visit_shop_text . '</a>';
+		$output .= '<a rel="nofollow" href="' . esc_url($cart_products_page_url) . '">' . esc_html($wp_cart_visit_shop_text) . '</a>';
 	}
 
 	// Close the empty cart container
@@ -366,63 +329,13 @@ function wp_cart_add_custom_field()
 		// First check for affiliate ID in session data
 		if (!empty($_SESSION['ap_id'])) {
 			// Create hidden input with session affiliate ID
-			$output = '<input type="hidden" name="custom" value="' . esc_attr($_SESSION['ap_id']) . '" id="wp_affiliate" />';
+			$output = '<input type="hidden" name="custom" value="' . esc_attr(sanitize_text_field($_SESSION['ap_id'])) . '" id="wp_affiliate" />';
 		} elseif (isset($_COOKIE['ap_id'])) {
 			// Fallback to cookie affiliate ID if session is empty
-			$output = '<input type="hidden" name="custom" value="' . esc_attr($_COOKIE['ap_id']) . '" id="wp_affiliate" />';
+			$output = '<input type="hidden" name="custom" value="' . esc_attr(sanitize_text_field(wp_unslash($_COOKIE['ap_id']))) . '" id="wp_affiliate" />';
 		}
 		return $output;
 	}
-}
-
-/**
- * Outputs JavaScript for dynamic form reading and product variation handling
- * 
- * Generates inline JavaScript that processes form elements to build product
- * names with variations. Specifically handles select dropdowns (except quantity
- * and amount) to concatenate selected values into a formatted product string.
- * 
- * @return void Directly echoes JavaScript code
- */
-function wp_cart_add_read_form_javascript()
-{
-	echo '
-	<script type="text/javascript">
-	<!--
-	//
-	function ReadForm (obj1, tst)
-	{
-		// Read the user form
-		var i,j,pos;
-		val_total="";
-		val_combo="";
-
-		// Loop through all form elements
-		for (i=0; i<obj1.length; i++)
-		{
-			// run entire form
-			obj = obj1.elements[i];		   // a form element
-
-			// Process only select dropdown elements
-			if(obj.type == "select-one")
-			{   // just selects
-				// Skip quantity and amount fields
-				if(obj.name == "quantity" ||
-					obj.name == "amount") continue;
-				pos = obj.selectedIndex;		// which option selected
-				val = obj.options[pos].value;   // selected value
-				// Build combination string with parentheses
-				val_combo = val_combo + "(" + val + ")";
-			}
-		}
-		// Now summarize everything we have processed above
-		// Combine base product name with variations
-		val_total = obj1.product_tmp.value + val_combo;
-		// Set the final product name in the hidden field
-		obj1.product.value = val_total;
-	}
-	//-->
-	</script>';
 }
 
 /**
@@ -513,7 +426,7 @@ function print_payment_currency($price, $symbol, $decimal, $defaultSymbolOrder)
 function wp_paypal_shopping_cart_widget_control()
 {
 	// Display instructional message with internationalization support
-	echo "<p>" . __("Set the Plugin Settings from the Settings menu", "wp-ultra-simple-paypal-shopping-cart") . "</p>";
+	echo "<p>" . esc_html__("Set the Plugin Settings from the Settings menu", "wp-ultra-simple-paypal-shopping-cart") . "</p>";
 }
 
 /**
@@ -530,41 +443,15 @@ function widget_wp_paypal_shopping_cart_init()
 	// Define widget configuration options
 	$widget_options = array(
 		'classname' => 'widget_wp_paypal_shopping_cart',
-		'description' => __("Display WP Ultra Simple Paypal Shopping Cart.", "wp-ultra-simple-paypal-shopping-cart")
+		'description' => __("Display the Ultra Simple PayPal Shopping Cart.", "wp-ultra-simple-paypal-shopping-cart")
 	);
 
 	// Register the main widget with WordPress
-	wp_register_sidebar_widget('wp_paypal_shopping_cart_widgets', __("WP Ultra Simple Paypal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'show_wp_paypal_shopping_cart_widget', $widget_options);
+	wp_register_sidebar_widget('wp_paypal_shopping_cart_widgets', __("Ultra Simple PayPal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'show_wp_paypal_shopping_cart_widget', $widget_options);
 
 	// Register the widget control interface
-	wp_register_widget_control('wp_paypal_shopping_cart_widgets', __("WP Ultra Simple Paypal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'wp_paypal_shopping_cart_widget_control');
+	wp_register_widget_control('wp_paypal_shopping_cart_widgets', __("Ultra Simple PayPal Shopping Cart", "wp-ultra-simple-paypal-shopping-cart"), 'wp_paypal_shopping_cart_widget_control');
 }
-
-/**
- * Adds settings link to plugin action links in WordPress admin
- * 
- * Enhances the plugin list page by adding a "Settings" link that directs
- * users to the plugin's configuration page. Only adds the link for this
- * specific plugin file to avoid conflicts.
- * 
- * @param array $links Existing plugin action links
- * @param string $file The plugin file being processed
- * @return array Modified links array with settings link prepended
- */
-function wp_ultra_simple_cart_add_settings_link($links, $file)
-{
-	// Check if this is the current plugin file
-	if ($file == plugin_basename(__FILE__)) {
-		// Create settings link with proper WordPress admin URL structure
-		$settings_link = '<a href="options-general.php?page=' . dirname(plugin_basename(__FILE__)) . '/wp_ultra_simple_shopping_cart.php">' . __("Settings", "wp-ultra-simple-paypal-shopping-cart") . '</a>';
-		// Add settings link to the beginning of the links array
-		array_unshift($links, $settings_link);
-	}
-	return $links;
-}
- 
-// Hook the settings link function to WordPress plugin action links filter
-add_filter('plugin_action_links', 'wp_ultra_simple_cart_add_settings_link', 10, 2);
 
 /**
  * Checks if shopping cart contains items and returns count
@@ -593,34 +480,19 @@ function cart_not_empty()
 /**
  * Enqueues front-end CSS and JavaScript resources for the shopping cart
  * 
- * Loads the main plugin stylesheet and Ionicons library for cart display.
- * Uses both ES module and nomodule versions of Ionicons to ensure
- * compatibility across different browsers. Called via WordPress wp_enqueue_scripts hook.
+ * Loads the main plugin stylesheet. Called via WordPress wp_enqueue_scripts hook.
  * 
  * @return void Enqueues resources with WordPress
  */
 function wuspsc_cart_css()
 {
 	// Enqueue main plugin stylesheet with version for cache busting
-	wp_enqueue_style('wp_ultra_simple_shopping_cart_style', plugin_dir_url(__FILE__) . '/wp_ultra_simple_shopping_cart_style.css', array(), '5.0.2', 'all');
+	wp_enqueue_style('wp_ultra_simple_shopping_cart_style', WUSPSC_PLUGIN_URL . 'wp_ultra_simple_shopping_cart_style.css', array(), WUSPSC_VERSION, 'all');
+
+	// Product name building and quantity auto submit, loaded in the footer
+	wp_enqueue_script('wpussc-cart', WUSPSC_PLUGIN_URL . 'js/wpussc-cart.js', array(), WUSPSC_VERSION, true);
 	
-	// Enqueue Ionicons ES module version for modern browsers
-	wp_enqueue_script(
-		'ionicons',
-		'https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js',
-		[],
-		null,
-		true
-	);
 	
-	// Enqueue Ionicons fallback for older browsers (nomodule)
-	wp_enqueue_script(
-		'ionicons-nomodule',
-		'https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js',
-		[],
-		null,
-		true
-	);
 }
 
 /**
@@ -635,30 +507,14 @@ function wuspsc_cart_css()
 function wuspsc_admin_register_head_cart_css()
 {
 	// Register and enqueue main admin stylesheet
-	wp_register_style('wp_ultra_simple_shopping_cart_admin_style', plugin_dir_url(__FILE__) . '/wp_ultra_simple_shopping_cart_admin_style.css', false, '5.0.2');
+	wp_register_style('wp_ultra_simple_shopping_cart_admin_style', WUSPSC_PLUGIN_URL . 'wp_ultra_simple_shopping_cart_admin_style.css', array('dashicons'), WUSPSC_VERSION);
 	wp_enqueue_style('wp_ultra_simple_shopping_cart_admin_style');
 
 	// Register and enqueue jQuery UI smooth theme for consistent admin UI
-	wp_register_style('wp_ultra_simple_shopping_cart_admin_themes_smoothness', plugin_dir_url(__FILE__) . '/css/smooth-theme.min.css', false, '1.0.0');
+	wp_register_style('wp_ultra_simple_shopping_cart_admin_themes_smoothness', WUSPSC_PLUGIN_URL . 'css/smooth-theme.min.css', false, '1.0.0');
 	wp_enqueue_style('wp_ultra_simple_shopping_cart_admin_themes_smoothness');
 
-	// Enqueue Ionicons ES module version for modern browsers in admin
-	wp_enqueue_script(
-		'ionicons',
-		'https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js',
-		[],
-		null,
-		true
-	);
 	
-	// Enqueue Ionicons fallback for older browsers in admin (nomodule)
-	wp_enqueue_script(
-		'ionicons-nomodule',
-		'https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js',
-		[],
-		null,
-		true
-	);
 }
 
 // Add custom image size for product thumbnails if WordPress supports it

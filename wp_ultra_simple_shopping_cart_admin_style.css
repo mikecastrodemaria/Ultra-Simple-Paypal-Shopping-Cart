@@ -1,5 +1,5 @@
 /*
- * Supersonique Studio WPUSPSC Admin CSS
+ * Ultra Prod WPUSPSC Admin CSS
  * Version: v5.0.1
  * 
  * WordPress Ultra Simple PayPal Shopping Cart - Admin Interface Styles
@@ -440,8 +440,8 @@ ol li ol {
   outline: none;
 }
 
-/* Supersonique branding image */
-#supersonique img {
+/* Ultra Prod branding image */
+#ultra-prod img {
   padding: 20px 0 30px 0;
   width: 100%;
   max-width: 800px;
@@ -630,7 +630,7 @@ ol li ol {
     font-size: 1rem;
   }
 
-  #supersonique img {
+  #ultra-prod img {
     padding: 15px 0 20px 0;
   }
 
@@ -847,7 +847,7 @@ ol li ol {
     margin-bottom: 15px;
   }
 
-  #supersonique img {
+  #ultra-prod img {
     padding: 10px 0 15px 0;
   }
 
@@ -1045,7 +1045,7 @@ ol li ol {
     margin-bottom: 10px;
   }
 
-  #supersonique img {
+  #ultra-prod img {
     padding: 5px 0 10px 0;
   }
 
@@ -1054,4 +1054,21 @@ ol li ol {
     width: 100%;
     margin-bottom: 10px;
   }
+}
+
+/* Icons: rendered with the Dashicons font bundled with WordPress, nothing is loaded from a CDN. */
+ion-icon {
+  display: inline-block;
+  vertical-align: middle;
+}
+ion-icon::before {
+  font-family: dashicons;
+  font-size: 18px;
+  line-height: 1;
+}
+ion-icon[name="caret-forward"]::before {
+  content: "\f139";
+}
+ion-icon[name="alert-circle"]::before {
+  content: "\f534";
 }
