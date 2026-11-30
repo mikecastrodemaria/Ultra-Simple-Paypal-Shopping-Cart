@@ -13,6 +13,11 @@
 #
 #
 
+// Added for WordPress: no direct access to this file.
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class Parsedown
 {
     # ~

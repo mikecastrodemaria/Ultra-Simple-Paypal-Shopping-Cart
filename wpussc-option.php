@@ -1210,7 +1210,10 @@ function show_wp_cart_options_page()
    * Load Parsedown library for Markdown rendering
    * This section reads and displays the README.md file content
    */
-  require_once plugin_dir_path(__FILE__) . "Parsedown.php";
+  // Another plugin may already have loaded its own copy of the library.
+  if (!class_exists("Parsedown")) {
+      require_once plugin_dir_path(__FILE__) . "Parsedown.php";
+  }
   $readme_path = plugin_dir_path(__FILE__) . "README.md";
   if (file_exists($readme_path)) {
       $parsedown = new Parsedown();

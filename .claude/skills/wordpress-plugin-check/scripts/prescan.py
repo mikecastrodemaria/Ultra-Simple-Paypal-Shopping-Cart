@@ -38,7 +38,7 @@ LINE_RULES = [
     ("Generic.PHP.BacktickOperator", "ERROR", r"=\s*`[^`]+`\s*;", "Backtick shell execution."),
     ("Generic.PHP.DiscourageGoto", "ERROR", r"^\s*goto\s+\w+\s*;", "goto is not allowed."),
     ("PluginCheck.CodeAnalysis.Heredoc", "ERROR", r"<<<\s*['\"]?\w+['\"]?\s*$", "Heredoc / nowdoc is not allowed."),
-    ("Generic.PHP.DisallowShortOpenTag", "ERROR", r"<\?(?!php|xml|=)", "PHP short open tag."),
+    ("Generic.PHP.DisallowShortOpenTag", "ERROR", r"<\?(?=\s|$)", "PHP short open tag."),
     ("WordPress.DB.RestrictedFunctions", "ERROR", r"(?<![\w>:$])(mysqli?_\w+)\s*\(|new\s+(mysqli|PDO)\b",
      "Direct database driver call. Use $wpdb."),
     ("WordPress.WP.AlternativeFunctions", "ERROR",
