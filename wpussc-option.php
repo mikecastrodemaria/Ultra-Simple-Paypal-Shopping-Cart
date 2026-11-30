@@ -842,6 +842,10 @@ function wpussc_show_options_page()
 	<div id="tabs">
 		<ul>
 			<!-- Tab Navigation -->
+			<li><a href="#tabs-7"><?php esc_html_e(
+       "Activity",
+       "wp-ultra-simple-paypal-shopping-cart"
+   ); ?></a></li>
 			<li><a href="#tabs-1"><?php esc_html_e(
        "Usage",
        "wp-ultra-simple-paypal-shopping-cart"
@@ -1988,6 +1992,8 @@ function wpussc_show_options_page()
 
 
 
+
+		<?php wpussc_render_activity_tab(); ?>
 
 		<div id="tabs-6">
 			<h2>

@@ -14,9 +14,11 @@ if (!defined('ABSPATH')) {
 
 // Default settings.
 add_option('wpus_form_include_email', '1');
-add_option('wpus_form_include_phone', '1');
-add_option('wpus_form_include_address', '1');
-add_option('wpus_form_include_message', '1');
+// Phone, address and message are off on new installs: ask for as little as
+// possible, PayPal can collect the shipping address during the payment.
+add_option('wpus_form_include_phone', '');
+add_option('wpus_form_include_address', '');
+add_option('wpus_form_include_message', '');
 add_option('form_submission_email', '');
 
 /**
@@ -155,6 +157,12 @@ function wpussc_render_checkout_form($return_url)
             . '</div>';
     }
 
+    if (get_option('wpussc_form_require_consent')) {
+        $html .= '<div class="wpussc-consent"><label for="' . esc_attr($id . 'consent') . '">'
+            . '<input type="checkbox" id="' . esc_attr($id . 'consent') . '" name="wpussc_consent" value="1" required> '
+            . esc_html(wpussc_get_consent_text()) . '</label></div>';
+    }
+
     $html .= '<input type="submit" class="wpussc-form-submit" value="' . esc_attr__('Submit', 'wp-ultra-simple-paypal-shopping-cart') . '">';
     $html .= '</div></form>';
 
@@ -207,6 +215,14 @@ function wpussc_process_checkout_form()
     if ($read('wpussc_website') === '') {
         global $wpdb;
 
+        if (get_option('wpussc_form_require_consent') && $read('wpussc_consent') !== '1') {
+            wp_die(
+                esc_html__('Please tick the consent box to send the form.', 'wp-ultra-simple-paypal-shopping-cart'),
+                '',
+                array('response' => 400, 'back_link' => true)
+            );
+        }
+
         $message = isset($_POST['message']) && is_scalar($_POST['message'])
             ? sanitize_textarea_field(wp_unslash($_POST['message']))
             : '';
@@ -226,9 +242,12 @@ function wpussc_process_checkout_form()
         );
 
         if ($data['firstName'] !== '' && $data['LastName'] !== '') {
-            wpussc_maybe_create_form_table();
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- insert into the plugin's own table.
-            $wpdb->insert($wpdb->prefix . 'wpussc_form_submited', $data);
+            // "E-mail only" mode keeps nothing on this site.
+            if (get_option('wpussc_form_storage') !== 'email') {
+                wpussc_maybe_create_form_table();
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- insert into the plugin's own table.
+                $wpdb->insert($wpdb->prefix . 'wpussc_form_submited', $data);
+            }
 
             $recipient = sanitize_email(get_option('form_submission_email'));
             if ($recipient !== '') {
@@ -299,7 +318,7 @@ function wpussc_form_settings_rows()
         . esc_html__('If you provide an email address, the form will be sent to this address upon submission.', 'wp-ultra-simple-paypal-shopping-cart')
         . '</td></tr>';
 
-    return $html;
+    return $html . wpussc_privacy_settings_rows();
 }
 
 /**
@@ -318,4 +337,5 @@ function wpussc_form_save_settings()
     $email = isset($_POST['form_submission_email']) ? sanitize_email(wp_unslash($_POST['form_submission_email'])) : '';
     // phpcs:enable WordPress.Security.NonceVerification.Missing
     update_option('form_submission_email', $email);
+    wpussc_privacy_save_settings();
 }

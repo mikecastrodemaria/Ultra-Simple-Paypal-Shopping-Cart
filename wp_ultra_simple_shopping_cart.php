@@ -3,7 +3,7 @@
  * Plugin Name: Ultra Simple PayPal Shopping Cart
  * Plugin URI: https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/
  * Description: Add a shopping cart and "Add to cart" buttons to any post or page with a shortcode, a block or an Elementor widget, and let your customers pay with PayPal. Price, shipping and custom variations, discount codes, VAT, sandbox mode.
- * Version: 6.0.2
+ * Version: 6.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.2
  * Author: Ultra Prod SAS
@@ -110,7 +110,7 @@ add_filter("plugin_action_links_" . plugin_basename(__FILE__), "wuspsc_settings_
 
 // Plugin version constant - used for cache busting and compatibility checks
 if (!defined("WUSPSC_VERSION")) {
-    define("WUSPSC_VERSION", "6.0.2");
+    define("WUSPSC_VERSION", "6.1.0");
 }
 
 // Base URL for the plugin directory - used for including assets
@@ -157,6 +157,7 @@ require "wpussc-gblock.php";      // Gutenberg blocks and Elementor widgets
 require "wpussc-discount.php";    // Discount code functionality
 require "wpussc-form.php";        // Customer details form (3 steps checkout)
 require "paypal.php";             // PayPal IPN listener
+require "wpussc-dashboard.php";   // "Activity" tab: checklist, payment journal, contacts, privacy
 require "wpussc-deprecated.php"; // Deprecated function names (aliases)
 
 /**
@@ -171,6 +172,7 @@ function wpussc_activate()
     wpussc_create_form_table();
 }
 register_activation_hook(__FILE__, "wpussc_activate");
+register_deactivation_hook(__FILE__, "wpussc_unschedule_cleanup");
 
 /**
  * Cart request security helpers
@@ -1238,6 +1240,7 @@ function wpussc_print_shopping_cart($step = "paypal", $type = "page")
                       '" >';
 
                   $output .= "</form>";
+                  $output .= wpussc_reassurance_html();
 
                   // end the form to submit cart
                   break;

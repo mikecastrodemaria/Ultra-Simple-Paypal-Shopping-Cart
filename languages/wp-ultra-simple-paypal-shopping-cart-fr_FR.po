@@ -1295,3 +1295,285 @@ msgstr "Votre panier est vide"
 #: wpussc-option.php:28
 msgid "Your Shopping Cart"
 msgstr "Votre panier"
+
+msgid "I agree that this site keeps the details I enter here so the shop can contact me about my order."
+msgstr "J'accepte que ce site conserve les informations saisies ici afin que la boutique puisse me contacter au sujet de ma commande."
+
+msgid "Secure payment by PayPal. Your card and bank details never reach this site."
+msgstr "Paiement sécurisé par PayPal. Vos coordonnées bancaires ne transitent jamais par ce site."
+
+msgid "You are not allowed to do this."
+msgstr "Vous n'avez pas l'autorisation d'effectuer cette action."
+
+msgid "Unexpected answer from PayPal (HTTP %d)."
+msgstr "Réponse inattendue de PayPal (HTTP %d)."
+
+msgid "Customer form: consent"
+msgstr "Formulaire client : consentement"
+
+msgid "Ask customers to tick a consent box before sending the form (recommended)"
+msgstr "Demander aux clients de cocher une case de consentement avant d'envoyer le formulaire (recommandé)"
+
+msgid "Sentence shown next to the box. Leave empty to use the default sentence."
+msgstr "Phrase affichée à côté de la case. Laissez vide pour utiliser la phrase par défaut."
+
+msgid "Customer form: what happens to the details"
+msgstr "Formulaire client : devenir des informations"
+
+msgid "Keep them on this site, in the contact list of the \"Activity\" tab"
+msgstr "Les conserver sur ce site, dans la liste de contacts de l'onglet « Activité »"
+
+msgid "Keep nothing on this site, only send them to the e-mail address above"
+msgstr "Ne rien conserver sur ce site, seulement les envoyer à l'adresse e-mail ci-dessus"
+
+msgid "Delete the contacts automatically after"
+msgstr "Supprimer automatiquement les contacts après"
+
+msgid "days (0 = keep them until you delete them)"
+msgstr "jours (0 = les conserver jusqu'à ce que vous les supprimiez)"
+
+msgid "Reassurance notice"
+msgstr "Mention de réassurance"
+
+msgid "Show a short notice under the PayPal button"
+msgstr "Afficher une courte mention sous le bouton PayPal"
+
+msgid "Leave empty to use the default sentence."
+msgstr "Laissez vide pour utiliser la phrase par défaut."
+
+msgid "PayPal e-mail address"
+msgstr "Adresse e-mail PayPal"
+
+msgid "Enter the e-mail address of your PayPal account in the \"Settings\" tab: payments are sent to it."
+msgstr "Saisissez l'adresse e-mail de votre compte PayPal dans l'onglet « Réglages » : les paiements y sont envoyés."
+
+msgid "Choose the currency of your shop in the \"Settings\" tab."
+msgstr "Choisissez la devise de votre boutique dans l'onglet « Réglages »."
+
+msgid "Connection to PayPal"
+msgstr "Connexion à PayPal"
+
+msgid "Not tested yet. Use the button below."
+msgstr "Pas encore testée. Utilisez le bouton ci-dessous."
+
+msgid "Working, tested on %s."
+msgstr "Fonctionnelle, testée le %s."
+
+msgid "The last test failed: %s Your host may block outgoing connections, ask its support."
+msgstr "Le dernier test a échoué : %s Votre hébergeur bloque peut-être les connexions sortantes, contactez son support."
+
+msgid "Payment confirmed by PayPal"
+msgstr "Paiement confirmé par PayPal"
+
+msgid "This site already received a payment confirmation from PayPal."
+msgstr "Ce site a déjà reçu une confirmation de paiement de PayPal."
+
+msgid "No confirmation received yet. Make a test purchase: it appears in the journal below a few seconds after the payment."
+msgstr "Aucune confirmation reçue pour l'instant. Faites un achat de test : il apparaît dans le journal ci-dessous quelques secondes après le paiement."
+
+msgid "Test mode is on"
+msgstr "Le mode test est activé"
+
+msgid "Payments go to the PayPal sandbox: no real money moves. Switch to \"Production\" in the \"Settings\" tab when you are ready to sell."
+msgstr "Les paiements passent par la sandbox PayPal : aucun argent réel ne circule. Passez en « Production » dans l'onglet « Réglages » quand vous êtes prêt à vendre."
+
+msgid "Live mode"
+msgstr "Mode production"
+
+msgid "Real payments are accepted."
+msgstr "Les paiements réels sont acceptés."
+
+msgid "Customer details"
+msgstr "Informations des clients"
+
+msgid "Nothing is kept on this site, the form is only sent to you by e-mail."
+msgstr "Rien n'est conservé sur ce site, le formulaire vous est seulement envoyé par e-mail."
+
+msgid "The customer form keeps nothing on this site, but no e-mail address is set to receive it: enter one in the \"Settings\" tab."
+msgstr "Le formulaire client ne conserve rien sur ce site, mais aucune adresse e-mail n'est définie pour le recevoir : saisissez-en une dans l'onglet « Réglages »."
+
+msgid "Contacts are deleted automatically after %d days."
+msgstr "Les contacts sont supprimés automatiquement après %d jours."
+
+msgid "Contacts sent with the customer form are kept until you delete them. You can set an automatic deletion delay in the \"Settings\" tab."
+msgstr "Les contacts envoyés par le formulaire client sont conservés jusqu'à ce que vous les supprimiez. Vous pouvez définir un délai de suppression automatique dans l'onglet « Réglages »."
+
+msgid "Contact deleted."
+msgstr "Contact supprimé."
+
+msgid "All contacts deleted."
+msgstr "Tous les contacts ont été supprimés."
+
+msgid "Nothing was deleted: tick the confirmation box first."
+msgstr "Rien n'a été supprimé : cochez d'abord la case de confirmation."
+
+msgid "Payment journal emptied."
+msgstr "Journal des paiements vidé."
+
+msgid "Getting started"
+msgstr "Pour bien démarrer"
+
+msgid "Test the connection to PayPal"
+msgstr "Tester la connexion à PayPal"
+
+msgid "Payment journal"
+msgstr "Journal des paiements"
+
+msgid "Payments confirmed by PayPal. No customer name, address or card detail is kept here: open the payment in PayPal to see who paid and where to ship."
+msgstr "Paiements confirmés par PayPal. Aucun nom, adresse ou donnée bancaire de client n'est conservé ici : ouvrez le paiement dans PayPal pour voir qui a payé et où expédier."
+
+msgid "No payment yet."
+msgstr "Aucun paiement pour l'instant."
+
+msgid "Date"
+msgstr "Date"
+
+msgid "PayPal status"
+msgstr "Statut PayPal"
+
+msgid "Check by this site"
+msgstr "Contrôle par ce site"
+
+msgid "Transaction"
+msgstr "Transaction"
+
+msgid "test"
+msgstr "test"
+
+msgid "Matches the order"
+msgstr "Conforme à la commande"
+
+msgid "To check before shipping"
+msgstr "À vérifier avant d'expédier"
+
+msgid "View in PayPal"
+msgstr "Voir dans PayPal"
+
+msgid "Empty the journal"
+msgstr "Vider le journal"
+
+msgid "Contacts"
+msgstr "Contacts"
+
+msgid "Details customers typed in the optional customer form. They are yours to contact your customers; PayPal remains the reference for payments."
+msgstr "Informations saisies par les clients dans le formulaire client facultatif. Elles vous servent à contacter vos clients ; PayPal reste la référence pour les paiements."
+
+msgid "No contact yet."
+msgstr "Aucun contact pour l'instant."
+
+msgid "Showing the %1$d most recent contacts out of %2$d. The export contains all of them."
+msgstr "Affichage des %1$d contacts les plus récents sur %2$d. L'export les contient tous."
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Phone Number"
+msgstr "Téléphone"
+
+msgid "Shopping Cart"
+msgstr "Panier"
+
+msgid "Export all contacts (CSV)"
+msgstr "Exporter tous les contacts (CSV)"
+
+msgid "I want to delete every contact, this cannot be undone"
+msgstr "Je veux supprimer tous les contacts, cette action est irréversible"
+
+msgid "Delete all contacts"
+msgstr "Supprimer tous les contacts"
+
+msgid "PayPal diagnostic log"
+msgstr "Journal de diagnostic PayPal"
+
+msgid "The diagnostic log is off. If payments do not show up in the journal, turn \"Debug\" on in the \"Settings\" tab, make a test purchase and come back here."
+msgstr "Le journal de diagnostic est désactivé. Si les paiements n'apparaissent pas dans le journal, activez « Debug » dans l'onglet « Réglages », faites un achat de test et revenez ici."
+
+msgid "The log is empty: PayPal has not contacted this site since the log was turned on."
+msgstr "Le journal est vide : PayPal n'a pas contacté ce site depuis son activation."
+
+msgid "Payments on this site are handled by PayPal. When you pay, you leave this site for PayPal: your card and bank details are typed there and never reach this site. PayPal tells us that a payment was made, with its amount and reference."
+msgstr "Les paiements sur ce site sont gérés par PayPal. Au moment de payer, vous quittez ce site pour PayPal : vos coordonnées bancaires y sont saisies et ne transitent jamais par ce site. PayPal nous informe qu'un paiement a été effectué, avec son montant et sa référence."
+
+msgid "If you fill in the customer form before paying, the details you type (such as your name and e-mail address) are kept so we can contact you about your order. You can ask us for a copy of these details or for their deletion at any time."
+msgstr "Si vous remplissez le formulaire client avant de payer, les informations saisies (comme votre nom et votre adresse e-mail) sont conservées afin que nous puissions vous contacter au sujet de votre commande. Vous pouvez nous en demander une copie ou la suppression à tout moment."
+
+msgid "Ultra Simple PayPal Shopping Cart"
+msgstr "Ultra Simple PayPal Shopping Cart"
+
+msgid "Shopping cart customer form"
+msgstr "Formulaire client du panier"
+
+msgid "First Name"
+msgstr "Prénom"
+
+msgid "Last Name"
+msgstr "Nom"
+
+msgid "Street"
+msgstr "Rue"
+
+msgid "Complement"
+msgstr "Complément"
+
+msgid "City"
+msgstr "Ville"
+
+msgid "Zip Code"
+msgstr "Code postal"
+
+msgid "Country"
+msgstr "Pays"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Please set the return URL of this form."
+msgstr "Veuillez définir l'URL de retour de ce formulaire."
+
+msgid "Address"
+msgstr "Adresse"
+
+msgid "Submit"
+msgstr "Envoyer"
+
+msgid "Your session has expired, please go back, reload the page and try again."
+msgstr "Votre session a expiré, revenez en arrière, rechargez la page et réessayez."
+
+msgid "Please tick the consent box to send the form."
+msgstr "Veuillez cocher la case de consentement pour envoyer le formulaire."
+
+msgid "A new form submission has been made."
+msgstr "Un nouveau formulaire a été envoyé."
+
+msgid "[%s] New form submission"
+msgstr "[%s] Nouveau formulaire reçu"
+
+msgid "Include email field in the form"
+msgstr "Inclure le champ e-mail dans le formulaire"
+
+msgid "Include phone field in the form"
+msgstr "Inclure le champ téléphone dans le formulaire"
+
+msgid "Include address fields in the form"
+msgstr "Inclure les champs d'adresse dans le formulaire"
+
+msgid "Include message field in the form"
+msgstr "Inclure le champ message dans le formulaire"
+
+msgid "Built-in customer form"
+msgstr "Formulaire client intégré"
+
+msgid "The \"Simple form\" block, the Elementor widget and the [wpussc_checkout_form return_url=\"...\"] shortcode display a customer details form you can use as step 2."
+msgstr "Le bloc « Simple form », le widget Elementor et le shortcode [wpussc_checkout_form return_url=\"...\"] affichent un formulaire de coordonnées client utilisable comme étape 2."
+
+msgid "Send an email to this address upon form submission."
+msgstr "Envoyer un e-mail à cette adresse à chaque envoi du formulaire."
+
+msgid "If you provide an email address, the form will be sent to this address upon submission."
+msgstr "Si vous indiquez une adresse e-mail, le formulaire y sera envoyé à chaque envoi."
+
+msgid "Activity"
+msgstr "Activité"

@@ -1194,3 +1194,285 @@ msgstr ""
 msgid "Ultra simple Cart"
 msgstr ""
 
+
+msgid "I agree that this site keeps the details I enter here so the shop can contact me about my order."
+msgstr ""
+
+msgid "Secure payment by PayPal. Your card and bank details never reach this site."
+msgstr ""
+
+msgid "You are not allowed to do this."
+msgstr ""
+
+msgid "Unexpected answer from PayPal (HTTP %d)."
+msgstr ""
+
+msgid "Customer form: consent"
+msgstr ""
+
+msgid "Ask customers to tick a consent box before sending the form (recommended)"
+msgstr ""
+
+msgid "Sentence shown next to the box. Leave empty to use the default sentence."
+msgstr ""
+
+msgid "Customer form: what happens to the details"
+msgstr ""
+
+msgid "Keep them on this site, in the contact list of the \"Activity\" tab"
+msgstr ""
+
+msgid "Keep nothing on this site, only send them to the e-mail address above"
+msgstr ""
+
+msgid "Delete the contacts automatically after"
+msgstr ""
+
+msgid "days (0 = keep them until you delete them)"
+msgstr ""
+
+msgid "Reassurance notice"
+msgstr ""
+
+msgid "Show a short notice under the PayPal button"
+msgstr ""
+
+msgid "Leave empty to use the default sentence."
+msgstr ""
+
+msgid "PayPal e-mail address"
+msgstr ""
+
+msgid "Enter the e-mail address of your PayPal account in the \"Settings\" tab: payments are sent to it."
+msgstr ""
+
+msgid "Choose the currency of your shop in the \"Settings\" tab."
+msgstr ""
+
+msgid "Connection to PayPal"
+msgstr ""
+
+msgid "Not tested yet. Use the button below."
+msgstr ""
+
+msgid "Working, tested on %s."
+msgstr ""
+
+msgid "The last test failed: %s Your host may block outgoing connections, ask its support."
+msgstr ""
+
+msgid "Payment confirmed by PayPal"
+msgstr ""
+
+msgid "This site already received a payment confirmation from PayPal."
+msgstr ""
+
+msgid "No confirmation received yet. Make a test purchase: it appears in the journal below a few seconds after the payment."
+msgstr ""
+
+msgid "Test mode is on"
+msgstr ""
+
+msgid "Payments go to the PayPal sandbox: no real money moves. Switch to \"Production\" in the \"Settings\" tab when you are ready to sell."
+msgstr ""
+
+msgid "Live mode"
+msgstr ""
+
+msgid "Real payments are accepted."
+msgstr ""
+
+msgid "Customer details"
+msgstr ""
+
+msgid "Nothing is kept on this site, the form is only sent to you by e-mail."
+msgstr ""
+
+msgid "The customer form keeps nothing on this site, but no e-mail address is set to receive it: enter one in the \"Settings\" tab."
+msgstr ""
+
+msgid "Contacts are deleted automatically after %d days."
+msgstr ""
+
+msgid "Contacts sent with the customer form are kept until you delete them. You can set an automatic deletion delay in the \"Settings\" tab."
+msgstr ""
+
+msgid "Contact deleted."
+msgstr ""
+
+msgid "All contacts deleted."
+msgstr ""
+
+msgid "Nothing was deleted: tick the confirmation box first."
+msgstr ""
+
+msgid "Payment journal emptied."
+msgstr ""
+
+msgid "Getting started"
+msgstr ""
+
+msgid "Test the connection to PayPal"
+msgstr ""
+
+msgid "Payment journal"
+msgstr ""
+
+msgid "Payments confirmed by PayPal. No customer name, address or card detail is kept here: open the payment in PayPal to see who paid and where to ship."
+msgstr ""
+
+msgid "No payment yet."
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "PayPal status"
+msgstr ""
+
+msgid "Check by this site"
+msgstr ""
+
+msgid "Transaction"
+msgstr ""
+
+msgid "test"
+msgstr ""
+
+msgid "Matches the order"
+msgstr ""
+
+msgid "To check before shipping"
+msgstr ""
+
+msgid "View in PayPal"
+msgstr ""
+
+msgid "Empty the journal"
+msgstr ""
+
+msgid "Contacts"
+msgstr ""
+
+msgid "Details customers typed in the optional customer form. They are yours to contact your customers; PayPal remains the reference for payments."
+msgstr ""
+
+msgid "No contact yet."
+msgstr ""
+
+msgid "Showing the %1$d most recent contacts out of %2$d. The export contains all of them."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Phone Number"
+msgstr ""
+
+msgid "Shopping Cart"
+msgstr ""
+
+msgid "Export all contacts (CSV)"
+msgstr ""
+
+msgid "I want to delete every contact, this cannot be undone"
+msgstr ""
+
+msgid "Delete all contacts"
+msgstr ""
+
+msgid "PayPal diagnostic log"
+msgstr ""
+
+msgid "The diagnostic log is off. If payments do not show up in the journal, turn \"Debug\" on in the \"Settings\" tab, make a test purchase and come back here."
+msgstr ""
+
+msgid "The log is empty: PayPal has not contacted this site since the log was turned on."
+msgstr ""
+
+msgid "Payments on this site are handled by PayPal. When you pay, you leave this site for PayPal: your card and bank details are typed there and never reach this site. PayPal tells us that a payment was made, with its amount and reference."
+msgstr ""
+
+msgid "If you fill in the customer form before paying, the details you type (such as your name and e-mail address) are kept so we can contact you about your order. You can ask us for a copy of these details or for their deletion at any time."
+msgstr ""
+
+msgid "Ultra Simple PayPal Shopping Cart"
+msgstr ""
+
+msgid "Shopping cart customer form"
+msgstr ""
+
+msgid "First Name"
+msgstr ""
+
+msgid "Last Name"
+msgstr ""
+
+msgid "Street"
+msgstr ""
+
+msgid "Complement"
+msgstr ""
+
+msgid "City"
+msgstr ""
+
+msgid "Zip Code"
+msgstr ""
+
+msgid "Country"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Please set the return URL of this form."
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Submit"
+msgstr ""
+
+msgid "Your session has expired, please go back, reload the page and try again."
+msgstr ""
+
+msgid "Please tick the consent box to send the form."
+msgstr ""
+
+msgid "A new form submission has been made."
+msgstr ""
+
+msgid "[%s] New form submission"
+msgstr ""
+
+msgid "Include email field in the form"
+msgstr ""
+
+msgid "Include phone field in the form"
+msgstr ""
+
+msgid "Include address fields in the form"
+msgstr ""
+
+msgid "Include message field in the form"
+msgstr ""
+
+msgid "Built-in customer form"
+msgstr ""
+
+msgid "The \"Simple form\" block, the Elementor widget and the [wpussc_checkout_form return_url=\"...\"] shortcode display a customer details form you can use as step 2."
+msgstr ""
+
+msgid "Send an email to this address upon form submission."
+msgstr ""
+
+msgid "If you provide an email address, the form will be sent to this address upon submission."
+msgstr ""
+
+msgid "Activity"
+msgstr ""

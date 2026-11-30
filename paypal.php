@@ -98,6 +98,42 @@ class WPUSSC_PayPal_IPN
     }
 
     /**
+     * Path of the debug log. Its name is not guessable, for servers that
+     * ignore .htaccess files.
+     *
+     * @since 6.1.0
+     * @return string
+     */
+    public static function log_file()
+    {
+        $uploads = wp_get_upload_dir();
+        return trailingslashit($uploads['basedir']) . 'wpussc-logs/ipn-' . substr(hash_hmac('sha256', 'wpussc-ipn-log', wp_salt('auth')), 0, 20) . '.log';
+    }
+
+    /**
+     * Adds the payment to the journal of the "Activity" tab.
+     *
+     * @since 6.1.0
+     * @param string $result verified, mismatch or other.
+     * @param string $note   Differences found, "" when none.
+     * @return void
+     */
+    private function journal($result, $note = '')
+    {
+        if (!function_exists('wpussc_log_payment')) {
+            return;
+        }
+        wpussc_log_payment(array(
+            'txn_id'   => $this->get('txn_id'),
+            'amount'   => $this->get('mc_gross'),
+            'currency' => $this->get('mc_currency'),
+            'status'   => $this->get('payment_status'),
+            'result'   => $result,
+            'note'     => $note,
+        ));
+    }
+
+    /**
      * Appends a line to the debug log, stored in a protected uploads sub-folder.
      *
      * @param string $message Message.
@@ -113,8 +149,8 @@ class WPUSSC_PayPal_IPN
         if (!$filesystem) {
             return;
         }
-        $uploads = wp_get_upload_dir();
-        $dir = trailingslashit($uploads['basedir']) . 'wpussc-logs';
+        $file = self::log_file();
+        $dir = dirname($file);
         if (!$filesystem->is_dir($dir) && !wp_mkdir_p($dir)) {
             return;
         }
@@ -122,8 +158,6 @@ class WPUSSC_PayPal_IPN
             $filesystem->put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n", FS_CHMOD_FILE);
             $filesystem->put_contents($dir . '/index.php', "<?php\n// Silence is golden.\n", FS_CHMOD_FILE);
         }
-        // The file name is not guessable, for servers that ignore .htaccess files.
-        $file = $dir . '/ipn-' . substr(hash_hmac('sha256', 'wpussc-ipn-log', wp_salt('auth')), 0, 20) . '.log';
         $line = sprintf("[%s] [%s] %s\n", current_time('mysql'), $success ? 'SUCCESS' : 'ERROR', $message);
 
         // WP_Filesystem cannot append: the log is read back and rewritten, so it is kept small.
@@ -229,6 +263,7 @@ class WPUSSC_PayPal_IPN
 
         if ($status !== 'Completed') {
             // Pending, refunded, reversed...: nothing to validate yet.
+            $this->journal('other');
             return false;
         }
 
@@ -263,6 +298,7 @@ class WPUSSC_PayPal_IPN
 
         if (!empty($problems)) {
             $this->log('Payment mismatch: ' . implode('; ', $problems), false);
+            $this->journal('mismatch', implode('; ', $problems));
             $this->alert($problems);
             /**
              * Fires when a verified PayPal payment does not match the order registered by the site.
@@ -284,6 +320,7 @@ class WPUSSC_PayPal_IPN
 
         $this->register_affiliate_sale();
         $this->log('Payment matches the registered order.');
+        $this->journal('verified');
 
         /**
          * Fires when a verified PayPal payment matches the order registered by the site.

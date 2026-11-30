@@ -758,3 +758,17 @@ td.discountcell.discountlabel {
   height: 1px;
   overflow: hidden;
 }
+
+/* Customer form consent and reassurance notice */
+.wpussc-consent {
+  margin: 12px 0;
+}
+.wpussc-consent input[type="checkbox"] {
+  width: auto;
+  margin-right: 6px;
+}
+.wpussc-reassurance {
+  margin: 8px 0 0;
+  font-size: 0.85em;
+  opacity: 0.8;
+}

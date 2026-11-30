@@ -22,6 +22,15 @@ $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}wpussc_discount_codes");
 
 delete_option('wpussc_form_db_version');
 delete_option('form_submission_email');
+delete_option('wpussc_payment_log');
+delete_option('wpussc_last_connection_test');
+delete_option('wpussc_form_require_consent');
+delete_option('wpussc_form_consent_text');
+delete_option('wpussc_form_storage');
+delete_option('wpussc_form_retention_days');
+delete_option('wpussc_reassurance_enabled');
+delete_option('wpussc_reassurance_text');
+wp_clear_scheduled_hook('wpussc_daily_cleanup');
 
 $wpussc_uploads = wp_get_upload_dir();
 $wpussc_log_dir = trailingslashit($wpussc_uploads['basedir']) . 'wpussc-logs';

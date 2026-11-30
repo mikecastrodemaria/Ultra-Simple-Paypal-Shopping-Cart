@@ -5,7 +5,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.0.2
+Stable tag: 6.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -331,16 +331,30 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the settings page scripts (tabs, discount code form) are loaded from an enqueued file instead of inline script tags
 * Enhancement : the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
+= V6.1.0 =
+* New : "Activity" tab on the settings page, with a getting started checklist and a one click test of the connection to PayPal
+* New : payment journal (date, amount, PayPal status, transaction ID and a link to the payment in PayPal). No customer name, address or card detail is stored
+* New : contacts sent with the customer form can be listed, exported (CSV) and deleted from the "Activity" tab
+* New : customer form consent box, "e-mail only" mode that stores nothing on the site, and automatic deletion of contacts after a number of days
+* New : the customer form contacts are available to the WordPress personal data export and erase tools, and a paragraph is suggested for your privacy policy page
+* New : optional reassurance notice under the PayPal button
+* New : the PayPal diagnostic log can be read from the "Activity" tab
+* Enhancement : on new installs the customer form only asks for a name and an e-mail address, the other fields can be turned on in the settings
+* Enhancement : French translation of the customer form and of the new screens
+
 == External services ==
 
 This plugin sends your customers to PayPal to pay, and talks to PayPal to confirm payments.
 
 * When a customer clicks the checkout button, the browser submits the cart content (item names, quantities, prices, shipping, currency, your PayPal e-mail and an order reference) to PayPal (https://www.paypal.com, or https://www.sandbox.paypal.com in test mode).
-* After a payment, PayPal notifies your site. The plugin sends this notification back to PayPal (https://ipnpb.paypal.com, or https://ipnpb.sandbox.paypal.com in test mode) to confirm it is genuine.
+* After a payment, PayPal notifies your site. The plugin sends this notification back to PayPal (https://ipnpb.paypal.com, or https://ipnpb.sandbox.paypal.com in test mode) to confirm it is genuine. The "Test the connection to PayPal" button of the settings page calls the same address, with an empty message.
 
 PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.com/legalhub/useragreement-full), [privacy policy](https://www.paypal.com/legalhub/privacy-full).
 
 == Upgrade Notice ==
+
+= 6.1.0 =
+New "Activity" tab (checklist, payment journal, contacts) and privacy options. The customer form now shows a consent box: you can turn it off in the settings.
 
 = 6.0.2 =
 Maintenance release: the PayPal IPN debug log now uses the WordPress filesystem API. No change to payments.
