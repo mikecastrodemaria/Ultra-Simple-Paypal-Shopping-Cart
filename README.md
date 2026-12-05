@@ -1,6 +1,6 @@
 # Ultra Simple PayPal Shopping Cart
 
-Contributors: mikecastrodemaria , franckmaussand  
+Contributors: mikecastrodemaria  
 Donate link: <a href="https://www.ultra-prod.com" target="_blank">ultra-prod.com</a>  
 Tags: shopping cart, ecommerce, checkout, payments, block  
 Requires at least: 6.2  
