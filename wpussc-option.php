@@ -221,6 +221,40 @@ function wpussc_is_key_defined($key)
 }
 
 /**
+ * Returns the plugin documentation as HTML, for the "Readme" tab.
+ *
+ * Reads readme.txt, which is part of every release, and turns its
+ * WordPress.org headings ("== Title ==") into Markdown ones before rendering.
+ *
+ * @since 6.1.0
+ * @return string HTML, "" when the file cannot be read.
+ */
+function wpussc_get_readme_html()
+{
+    global $wp_filesystem;
+
+    if (!function_exists('WP_Filesystem')) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+    }
+    $path = plugin_dir_path(__FILE__) . 'readme.txt';
+    if (!WP_Filesystem() || !is_object($wp_filesystem) || !$wp_filesystem->exists($path)) {
+        return '';
+    }
+    $text = (string) $wp_filesystem->get_contents($path);
+
+    // The header block (contributors, tags, versions...) is for WordPress.org only.
+    $text = preg_replace('/\A(=== .+? ===)\R(?:[A-Za-z ]+:.*\R)+/', "$1\n", $text);
+    $text = preg_replace('/^=== *(.+?) *===\s*$/m', '# $1', $text);
+    $text = preg_replace('/^== *(.+?) *==\s*$/m', '## $1', $text);
+    $text = preg_replace('/^= *(.+?) *=\s*$/m', '### $1', $text);
+
+    require_once plugin_dir_path(__FILE__) . 'Parsedown.php';
+    $parsedown = new Parsedown();
+    $parsedown->setSafeMode(true);
+    return $parsedown->text($text);
+}
+
+/**
  * Main function to display and handle the plugin options page
  * This function processes form submissions and renders the admin interface
  */
@@ -1196,16 +1230,8 @@ function wpussc_show_options_page()
 		</div>
 
 		<?php
-  /**
-   * Load Parsedown library for Markdown rendering
-   * This section reads and displays the README.md file content
-   */
-  require_once plugin_dir_path(__FILE__) . "Parsedown.php";
-  $readme_path = plugin_dir_path(__FILE__) . "README.md";
-  if (file_exists($readme_path)) {
-      $parsedown = new Parsedown();
-      $readme_html = $parsedown->text(file_get_contents($readme_path));
-  }
+  // The "Readme" tab shows readme.txt, the file every release ships.
+  $readme_html = wpussc_get_readme_html();
   ?>
 
 		<!-- 

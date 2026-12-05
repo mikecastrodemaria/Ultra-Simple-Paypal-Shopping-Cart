@@ -330,6 +330,7 @@ More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com
 - **Enhancement**: the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 #### = V6.1.0 =
+- **Bugfix**: the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt
 - **New**: product wizard (Settings > Ultra simple Cart: add a product): four steps to enter your PayPal account, describe a product, add optional drop-down lists (with or without a price per choice) and create the product page and the cart page
 - **New**: "Activity" tab on the settings page, with a getting started checklist and a one click test of the connection to PayPal
 - **New**: payment journal (date, amount, PayPal status, transaction ID and a link to the payment in PayPal). No customer name, address or card detail is stored
