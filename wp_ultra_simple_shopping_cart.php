@@ -40,7 +40,8 @@ if (!defined('ABSPATH')) {
 /**
  * Tells whether this request may use the visitor's cart session.
  *
- * The cart only lives on the front end. Admin screens, AJAX, cron, REST API,
+ * The cart only lives on the front end (plus the customer checkout form,
+ * which posts to admin-post.php). Admin screens, AJAX, cron, REST API,
  * XML-RPC and WP-CLI requests never touch it, so no session is started there:
  * this keeps Site Health quiet (no "active PHP session" or loopback errors)
  * and avoids locking concurrent requests.
@@ -53,6 +54,15 @@ if (!defined('ABSPATH')) {
  */
 function wpussc_needs_session()
 {
+    // The customer checkout form posts to admin-post.php, where is_admin() is true:
+    // it needs the visitor's cart, so resume the session for that action only.
+    $script = isset($_SERVER["SCRIPT_NAME"]) ? basename(sanitize_text_field(wp_unslash($_SERVER["SCRIPT_NAME"]))) : "";
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing only, the handler checks its nonce.
+    $action = isset($_POST["action"]) ? sanitize_key(wp_unslash($_POST["action"])) : "";
+    if ("admin-post.php" === $script && "wpussc_checkout_form" === $action) {
+        return (bool) apply_filters("wpussc_needs_session", isset($_COOKIE[session_name()]));
+    }
+
     if (
         is_admin() ||
         wp_doing_ajax() ||
