@@ -5,7 +5,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.1.0
+Stable tag: 6.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -331,6 +331,10 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the settings page scripts (tabs, discount code form) are loaded from an enqueued file instead of inline script tags
 * Enhancement : the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
+= V6.1.1 =
+* Enhancement : the PHP session that stores the cart is no longer started in the admin, AJAX, cron, REST API, XML-RPC and WP-CLI requests. It is only started on the front end when the visitor already has a cart session or sends a form, and it is released at the end of each request. This removes the Site Health warnings ("active PHP session", loopback request) and keeps plain pages cacheable
+* New : "wpussc_needs_session" filter to decide whether the cart session is started for a request
+
 = V6.1.0 =
 * Bugfix : the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt
 * New : product wizard (Settings > Ultra simple Cart: add a product): four steps to enter your PayPal account, describe a product, add optional drop-down lists (with or without a price per choice) and create the product page and the cart page
@@ -354,6 +358,9 @@ This plugin sends your customers to PayPal to pay, and talks to PayPal to confir
 PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.com/legalhub/useragreement-full), [privacy policy](https://www.paypal.com/legalhub/privacy-full).
 
 == Upgrade Notice ==
+
+= 6.1.1 =
+The cart session is now only started on the front end, which removes the Site Health warnings about PHP sessions. No change to payments.
 
 = 6.1.0 =
 New "Activity" tab (checklist, payment journal, contacts) and privacy options. The customer form now shows a consent box: you can turn it off in the settings.

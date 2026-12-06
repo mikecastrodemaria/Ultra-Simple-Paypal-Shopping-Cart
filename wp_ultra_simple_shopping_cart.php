@@ -3,7 +3,7 @@
  * Plugin Name: Ultra Simple PayPal Shopping Cart
  * Plugin URI: https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/
  * Description: Add a shopping cart and "Add to cart" buttons to any post or page with a shortcode, a block or an Elementor widget, and let your customers pay with PayPal. Price, shipping and custom variations, discount codes, VAT, sandbox mode.
- * Version: 6.1.0
+ * Version: 6.1.1
  * Requires at least: 6.2
  * Requires PHP: 7.2
  * Author: Ultra Prod SAS
@@ -38,36 +38,109 @@ if (!defined('ABSPATH')) {
 
 
 /**
- * Initializes and starts a PHP session if one is not already active
- * 
- * This function ensures that sessions are available for storing cart data.
- * It checks if a session is already started before attempting to start a new one
- * to avoid "session already started" warnings.
- * 
+ * Tells whether this request may use the visitor's cart session.
+ *
+ * The cart only lives on the front end (plus the customer checkout form,
+ * which posts to admin-post.php). Admin screens, AJAX, cron, REST API,
+ * XML-RPC and WP-CLI requests never touch it, so no session is started there:
+ * this keeps Site Health quiet (no "active PHP session" or loopback errors)
+ * and avoids locking concurrent requests.
+ *
+ * A session is only started when the visitor already has one (session cookie)
+ * or sends a form (POST), so plain browsing stays cacheable.
+ *
+ * @since 6.1.1
+ * @return bool
+ */
+function wpussc_needs_session()
+{
+    // The customer checkout form posts to admin-post.php, where is_admin() is true:
+    // it needs the visitor's cart, so resume the session for that action only.
+    $script = isset($_SERVER["SCRIPT_NAME"]) ? basename(sanitize_text_field(wp_unslash($_SERVER["SCRIPT_NAME"]))) : "";
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing only, the handler checks its nonce.
+    $action = isset($_POST["action"]) ? sanitize_key(wp_unslash($_POST["action"])) : "";
+    if ("admin-post.php" === $script && "wpussc_checkout_form" === $action) {
+        return (bool) apply_filters("wpussc_needs_session", isset($_COOKIE[session_name()]));
+    }
+
+    if (
+        is_admin() ||
+        wp_doing_ajax() ||
+        wp_doing_cron() ||
+        (defined("WP_CLI") && WP_CLI) ||
+        (defined("XMLRPC_REQUEST") && XMLRPC_REQUEST) ||
+        (defined("REST_REQUEST") && REST_REQUEST)
+    ) {
+        return false;
+    }
+
+    // REST_REQUEST is defined after "init": detect REST URLs from the request itself.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing check.
+    if (isset($_GET["rest_route"])) {
+        return false;
+    }
+    $request_uri = isset($_SERVER["REQUEST_URI"]) ? sanitize_text_field(wp_unslash($_SERVER["REQUEST_URI"])) : "";
+    $rest_prefix = "/" . trim(rest_get_url_prefix(), "/") . "/";
+    if ($request_uri !== "" && strpos($request_uri, $rest_prefix) !== false) {
+        return false;
+    }
+
+    $has_session_cookie = isset($_COOKIE[session_name()]);
+    $is_post = isset($_SERVER["REQUEST_METHOD"]) && "POST" === strtoupper(sanitize_key(wp_unslash($_SERVER["REQUEST_METHOD"])));
+
+    /**
+     * Filters whether the cart session is started for this request.
+     *
+     * @since 6.1.1
+     * @param bool $needs_session True when the cart may need the session.
+     */
+    return (bool) apply_filters("wpussc_needs_session", $has_session_cookie || $is_post);
+}
+
+/**
+ * Starts the PHP session that stores the cart, only when the request needs it.
+ *
  * @since 1.0.0
+ * @since 6.1.1 Only starts on front-end requests that use the cart.
  * @return void
  */
 function wuspsc_startsession()
 {
-    // Check if session is not already started
-    if (session_id() == "" || !isset($_SESSION)) {
-        // Harden the session cookie before starting the session.
-        if (PHP_VERSION_ID < 70300) {
-            session_set_cookie_params(0, "/", "", is_ssl(), true);
-        } else {
-            session_set_cookie_params(array(
-                "lifetime" => 0,
-                "path"     => "/",
-                "domain"   => "",
-                "secure"   => is_ssl(),
-                "httponly" => true,
-                "samesite" => "Lax",
-            ));
-        }
-        // Start new session for cart data storage
-        session_start();
+    if (PHP_SESSION_NONE !== session_status() || headers_sent() || !wpussc_needs_session()) {
+        return;
+    }
+
+    // Harden the session cookie before starting the session.
+    if (PHP_VERSION_ID < 70300) {
+        session_set_cookie_params(0, "/", "", is_ssl(), true);
+    } else {
+        session_set_cookie_params(array(
+            "lifetime" => 0,
+            "path"     => "/",
+            "domain"   => "",
+            "secure"   => is_ssl(),
+            "httponly" => true,
+            "samesite" => "Lax",
+        ));
+    }
+    session_start();
+}
+
+/**
+ * Writes and releases the session at the end of the request,
+ * so other requests from the same visitor are not kept waiting.
+ *
+ * @since 6.1.1
+ * @return void
+ */
+function wpussc_close_session()
+{
+    if (PHP_SESSION_ACTIVE === session_status()) {
+        session_write_close();
     }
 }
+add_action("shutdown", "wpussc_close_session", 0);
+
 // Hook the session start function to WordPress init action with priority 1
 add_action("init", "wuspsc_startsession", 1);
 
@@ -111,7 +184,7 @@ add_filter("plugin_action_links_" . plugin_basename(__FILE__), "wuspsc_settings_
 
 // Plugin version constant - used for cache busting and compatibility checks
 if (!defined("WUSPSC_VERSION")) {
-    define("WUSPSC_VERSION", "6.1.0");
+    define("WUSPSC_VERSION", "6.1.1");
 }
 
 // Base URL for the plugin directory - used for including assets
@@ -359,9 +432,11 @@ function wpussc_allowed_html()
  */
 function wpussc_get_cart()
 {
+    // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- written by this plugin only, after validation in wpussc_handle_requests().
     return isset($_SESSION["ultraSimpleCart"]) && is_array($_SESSION["ultraSimpleCart"])
         ? array_values($_SESSION["ultraSimpleCart"])
         : [];
+    // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 }
 
 /**
