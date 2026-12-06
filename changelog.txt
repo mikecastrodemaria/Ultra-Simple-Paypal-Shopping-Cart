@@ -1,5 +1,9 @@
 Ultra Simple PayPal Shopping Cart
 Mike Castro Demaria & Ultra Prod Team
+= V6.1.1 =
+* Enhancement : the PHP session that stores the cart is no longer started in the admin, AJAX, cron, REST API, XML-RPC and WP-CLI requests. It is only started on the front end when the visitor already has a cart session or sends a form, and it is released at the end of each request. This removes the Site Health warnings ("active PHP session", loopback request) and keeps plain pages cacheable
+* New : "wpussc_needs_session" filter to decide whether the cart session is started for a request
+
 = V6.1.0 =
 * Bugfix : the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt
 * New : product wizard (Settings > Ultra simple Cart: add a product): four steps to enter your PayPal account, describe a product, add optional drop-down lists (with or without a price per choice) and create the product page and the cart page

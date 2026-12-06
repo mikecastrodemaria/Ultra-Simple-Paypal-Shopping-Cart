@@ -464,13 +464,10 @@ function wpussc_widget_init()
  */
 function wpussc_cart_not_empty()
 {
-	$count = 0;
 	// Check if cart session exists and is a valid array
 	if (isset($_SESSION['ultraSimpleCart']) && is_array($_SESSION['ultraSimpleCart'])) {
 		// Count each item in the cart (not quantity, just unique items)
-		foreach ($_SESSION['ultraSimpleCart'] as $item)
-			$count++;
-		return $count;
+		return count($_SESSION['ultraSimpleCart']);
 	} else {
 		// Return 0 if cart doesn't exist or is not an array
 		return 0;
