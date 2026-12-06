@@ -334,6 +334,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 = V6.1.1 =
 * Enhancement : the PHP session that stores the cart is no longer started in the admin, AJAX, cron, REST API, XML-RPC and WP-CLI requests. It is only started on the front end when the visitor already has a cart session or sends a form, and it is released at the end of each request. This removes the Site Health warnings ("active PHP session", loopback request) and keeps plain pages cacheable
 * New : "wpussc_needs_session" filter to decide whether the cart session is started for a request
+* Enhancement : the settings screens no longer load the Poppins font from Google Fonts, they use the WordPress admin system fonts (no request to a third party)
 
 = V6.1.0 =
 * Bugfix : the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt
