@@ -8,7 +8,7 @@
  * Requires PHP: 7.2
  * Author: Ultra Prod SAS
  * Author URI: https://www.ultra-prod.com
- * License: GPL-2.0-or-later
+ * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wp-ultra-simple-paypal-shopping-cart
  * Domain Path: /languages

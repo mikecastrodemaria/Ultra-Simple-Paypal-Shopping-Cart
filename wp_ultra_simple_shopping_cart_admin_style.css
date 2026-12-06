@@ -7,9 +7,6 @@
  * organized in logical sections for better maintainability.
  */
 
-/* ========== IMPORTS ========== */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
-
 /* ========== BASE TYPOGRAPHY ========== */
 
 /* Main headings in admin area */
@@ -37,7 +34,7 @@ ol li ol {
 
 /* Main tabs container */
 #tabs {
-  font-family: "Poppins", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
   border: 0;
   padding: 15px;
   border-radius: 14px;
