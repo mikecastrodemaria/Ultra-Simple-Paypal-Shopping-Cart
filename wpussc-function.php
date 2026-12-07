@@ -464,8 +464,14 @@ function wpussc_widget_init()
  */
 function wpussc_cart_not_empty()
 {
-	// Number of distinct items in the cart (not the quantities).
-	return count(wpussc_get_cart());
+	// Check if cart session exists and is a valid array
+	if (isset($_SESSION['ultraSimpleCart']) && is_array($_SESSION['ultraSimpleCart'])) {
+		// Count each item in the cart (not quantity, just unique items)
+		return count($_SESSION['ultraSimpleCart']);
+	} else {
+		// Return 0 if cart doesn't exist or is not an array
+		return 0;
+	}
 }
 
 /**

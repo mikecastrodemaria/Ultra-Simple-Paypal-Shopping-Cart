@@ -332,8 +332,10 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 = V6.1.1 =
-* Bugfix : the PHP session of the cart is no longer started on the dashboard screens, the REST API, cron tasks and the PayPal notification, which removes the "A PHP session was created by a session_start() function call" warning of Site Health. The cart itself is unchanged
-* Enhancement : the session is closed before the site calls PayPal (payment confirmation, connection test)
+* Enhancement : the PHP session that stores the cart is no longer started in the admin, AJAX, cron, REST API, XML-RPC and WP-CLI requests. It is only started on the front end when the visitor already has a cart session or sends a form, and it is released at the end of each request. This removes the Site Health warnings ("active PHP session", loopback request) and keeps plain pages cacheable
+* Enhancement : no cart session is started when PayPal sends its payment notification (IPN)
+* New : "wpussc_needs_session" filter to decide whether the cart session is started for a request
+* Enhancement : the settings screens no longer load the Poppins font from Google Fonts, they use the WordPress admin system fonts (no request to a third party)
 
 = V6.1.0 =
 * Bugfix : the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt
@@ -360,7 +362,7 @@ PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.c
 == Upgrade Notice ==
 
 = 6.1.1 =
-Fixes the Site Health warning about an active PHP session. No change to the cart or to payments.
+The cart session is now only started on the front end, which removes the Site Health warnings about PHP sessions. No change to payments.
 
 = 6.1.0 =
 New "Activity" tab (checklist, payment journal, contacts) and privacy options. The customer form now shows a consent box: you can turn it off in the settings.

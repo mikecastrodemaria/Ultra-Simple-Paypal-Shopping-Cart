@@ -8,7 +8,7 @@
  * Requires PHP: 7.2
  * Author: Ultra Prod SAS
  * Author URI: https://www.ultra-prod.com
- * License: GPL-2.0-or-later
+ * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: wp-ultra-simple-paypal-shopping-cart
  * Domain Path: /languages
@@ -38,93 +38,110 @@ if (!defined('ABSPATH')) {
 
 
 /**
- * Tells whether the current request needs the cart session.
+ * Tells whether this request may use the visitor's cart session.
  *
- * The cart lives in the PHP session, which is only useful where a visitor
- * can see or change the cart: the public pages, admin-ajax.php and
- * admin-post.php (customer form). Everywhere else (dashboard screens, REST
- * API, cron, WP-CLI, the PayPal IPN call) an open session only gets in the
- * way: it blocks loopback requests and is reported by Site Health.
+ * The cart only lives on the front end (plus the customer checkout form,
+ * which posts to admin-post.php). Admin screens, AJAX, cron, REST API,
+ * XML-RPC and WP-CLI requests never touch it, so no session is started there:
+ * this keeps Site Health quiet (no "active PHP session" or loopback errors)
+ * and avoids locking concurrent requests.
+ *
+ * A session is only started when the visitor already has one (session cookie)
+ * or sends a form (POST), so plain browsing stays cacheable.
  *
  * @since 6.1.1
  * @return bool
  */
-function wpussc_session_needed()
+function wpussc_needs_session()
 {
-    global $pagenow;
-
-    $needed = true;
-
-    if ((defined("WP_CLI") && WP_CLI) || wp_doing_cron() || (defined("XMLRPC_REQUEST") && XMLRPC_REQUEST)) {
-        $needed = false;
-    } elseif (isset($_GET["wpussc_ipn"]) || isset($_GET["rest_route"])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detects the kind of request, nothing is processed.
-        $needed = false;
-    } elseif (is_admin() && !wp_doing_ajax() && "admin-post.php" !== $pagenow) {
-        $needed = false;
-    } else {
-        $uri    = isset($_SERVER["REQUEST_URI"]) ? esc_url_raw(wp_unslash($_SERVER["REQUEST_URI"])) : "";
-        $prefix = "/" . trim(rest_get_url_prefix(), "/") . "/";
-        if ("" !== $uri && false !== strpos($uri, $prefix)) {
-            $needed = false;
-        }
+    // The customer checkout form posts to admin-post.php, where is_admin() is true:
+    // it needs the visitor's cart, so resume the session for that action only.
+    $script = isset($_SERVER["SCRIPT_NAME"]) ? basename(sanitize_text_field(wp_unslash($_SERVER["SCRIPT_NAME"]))) : "";
+    // phpcs:ignore WordPress.Security.NonceVerification.Missing -- routing only, the handler checks its nonce.
+    $action = isset($_POST["action"]) ? sanitize_key(wp_unslash($_POST["action"])) : "";
+    if ("admin-post.php" === $script && "wpussc_checkout_form" === $action) {
+        return (bool) apply_filters("wpussc_needs_session", isset($_COOKIE[session_name()]));
     }
 
+    if (
+        is_admin() ||
+        wp_doing_ajax() ||
+        wp_doing_cron() ||
+        (defined("WP_CLI") && WP_CLI) ||
+        (defined("XMLRPC_REQUEST") && XMLRPC_REQUEST) ||
+        (defined("REST_REQUEST") && REST_REQUEST)
+    ) {
+        return false;
+    }
+
+    // REST_REQUEST is defined after "init": detect REST URLs from the request itself.
+    // The PayPal notification (IPN) is a POST from PayPal, not from a visitor: no cart there.
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing check.
+    if (isset($_GET["rest_route"]) || isset($_GET["wpussc_ipn"])) {
+        return false;
+    }
+    $request_uri = isset($_SERVER["REQUEST_URI"]) ? sanitize_text_field(wp_unslash($_SERVER["REQUEST_URI"])) : "";
+    $rest_prefix = "/" . trim(rest_get_url_prefix(), "/") . "/";
+    if ($request_uri !== "" && strpos($request_uri, $rest_prefix) !== false) {
+        return false;
+    }
+
+    $has_session_cookie = isset($_COOKIE[session_name()]);
+    $is_post = isset($_SERVER["REQUEST_METHOD"]) && "POST" === strtoupper(sanitize_key(wp_unslash($_SERVER["REQUEST_METHOD"])));
+
     /**
-     * Filters whether the cart session is started for the current request.
+     * Filters whether the cart session is started for this request.
      *
      * @since 6.1.1
-     * @param bool $needed True to start the session.
+     * @param bool $needs_session True when the cart may need the session.
      */
-    return (bool) apply_filters("wpussc_session_needed", $needed);
+    return (bool) apply_filters("wpussc_needs_session", $has_session_cookie || $is_post);
 }
 
 /**
- * Closes the cart session before the site sends an HTTP request.
+ * Starts the PHP session that stores the cart, only when the request needs it.
+ *
+ * @since 1.0.0
+ * @since 6.1.1 Only starts on front-end requests that use the cart.
+ * @return void
+ */
+function wuspsc_startsession()
+{
+    if (PHP_SESSION_NONE !== session_status() || headers_sent() || !wpussc_needs_session()) {
+        return;
+    }
+
+    // Harden the session cookie before starting the session.
+    if (PHP_VERSION_ID < 70300) {
+        session_set_cookie_params(0, "/", "", is_ssl(), true);
+    } else {
+        session_set_cookie_params(array(
+            "lifetime" => 0,
+            "path"     => "/",
+            "domain"   => "",
+            "secure"   => is_ssl(),
+            "httponly" => true,
+            "samesite" => "Lax",
+        ));
+    }
+    session_start();
+}
+
+/**
+ * Writes and releases the session at the end of the request,
+ * so other requests from the same visitor are not kept waiting.
  *
  * @since 6.1.1
  * @return void
  */
 function wpussc_close_session()
 {
-    if (function_exists("session_status") && PHP_SESSION_ACTIVE === session_status()) {
+    if (PHP_SESSION_ACTIVE === session_status()) {
         session_write_close();
     }
 }
+add_action("shutdown", "wpussc_close_session", 0);
 
-/**
- * Initializes and starts a PHP session if one is not already active
- * 
- * This function ensures that sessions are available for storing cart data.
- * It checks if a session is already started before attempting to start a new one
- * to avoid "session already started" warnings.
- * 
- * @since 1.0.0
- * @return void
- */
-function wuspsc_startsession()
-{
-    if (!wpussc_session_needed()) {
-        return;
-    }
-    // Check if session is not already started
-    if (session_id() == "" || !isset($_SESSION)) {
-        // Harden the session cookie before starting the session.
-        if (PHP_VERSION_ID < 70300) {
-            session_set_cookie_params(0, "/", "", is_ssl(), true);
-        } else {
-            session_set_cookie_params(array(
-                "lifetime" => 0,
-                "path"     => "/",
-                "domain"   => "",
-                "secure"   => is_ssl(),
-                "httponly" => true,
-                "samesite" => "Lax",
-            ));
-        }
-        // Start new session for cart data storage
-        session_start();
-    }
-}
 // Hook the session start function to WordPress init action with priority 1
 add_action("init", "wuspsc_startsession", 1);
 
@@ -416,11 +433,11 @@ function wpussc_allowed_html()
  */
 function wpussc_get_cart()
 {
-    if (!isset($_SESSION["ultraSimpleCart"]) || !is_array($_SESSION["ultraSimpleCart"])) {
-        return [];
-    }
-    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server side session written by the plugin itself, every value was sanitized when it was added to the cart.
-    return array_values($_SESSION["ultraSimpleCart"]);
+    // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- written by this plugin only, after validation in wpussc_handle_requests().
+    return isset($_SESSION["ultraSimpleCart"]) && is_array($_SESSION["ultraSimpleCart"])
+        ? array_values($_SESSION["ultraSimpleCart"])
+        : [];
+    // phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 }
 
 /**

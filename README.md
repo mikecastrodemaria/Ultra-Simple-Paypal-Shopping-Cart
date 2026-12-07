@@ -330,8 +330,9 @@ More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com
 - **Enhancement**: the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
 
 #### = V6.1.1 =
-- **Bugfix**: the PHP session of the cart is no longer started on the dashboard screens, the REST API, cron tasks and the PayPal notification, which removes the "A PHP session was created by a session_start() function call" warning of Site Health. The cart itself is unchanged
-- **Enhancement**: the session is closed before the site calls PayPal (payment confirmation, connection test)
+* Enhancement : the cart PHP session is only started on front-end requests that use the cart (no more Site Health warnings), and released at the end of each request
+* Enhancement : no cart session is started when PayPal sends its payment notification (IPN)
+* New : "wpussc_needs_session" filter
 
 #### = V6.1.0 =
 - **Bugfix**: the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt

@@ -214,7 +214,6 @@ class WPUSSC_PayPal_IPN
         }
         // phpcs:enable WordPress.Security.NonceVerification.Missing
 
-        wpussc_close_session();
         $response = wp_remote_post(
             $this->paypal_url,
             array(
