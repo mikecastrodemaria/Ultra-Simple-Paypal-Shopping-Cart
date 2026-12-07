@@ -1289,7 +1289,7 @@ function wpussc_print_shopping_cart($step = "paypal", $type = "page")
                       esc_attr($email) .
                       '"><input type="hidden" name="currency_code" value="' .
                       esc_attr($paypal_currency) .
-                      '"><input type="hidden" name="cmd" value="_cart"><input type="hidden" name="upload" value="1"><input type="hidden" name="rm" value="2"><input type="hidden" name="bn" value="UltraProdSAS_SI_ADHOC">';
+                      '"><input type="hidden" name="cmd" value="_cart"><input type="hidden" name="upload" value="1"><input type="hidden" name="rm" value="2">';
 
                   if (!empty($vat)) {
                       $output .=

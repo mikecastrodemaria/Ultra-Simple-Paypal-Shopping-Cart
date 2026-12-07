@@ -338,7 +338,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the settings screens no longer load the Poppins font from Google Fonts, they use the WordPress admin system fonts (no request to a third party)
 
 = V6.1.2 =
-* Enhancement : the PayPal partner referral field ("mrb") is no longer sent with the orders
+* Enhancement : the PayPal partner referral and attribution fields ("mrb" and "bn") are no longer sent with the orders
 * Enhancement : the "Create a PayPal account" link of the settings page is a plain link to paypal.com (no referral code)
 * Enhancement : the links to Amazon and the album covers are removed from the settings page
 * Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
