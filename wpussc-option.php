@@ -1008,10 +1008,16 @@ function wpussc_show_options_page()
 				<!-- Step 1: PayPal Account Setup -->
 				<h3>
 					<?php echo wp_kses(__(
-         '1. <a href="https://www.paypal.com/" target="_blank">Create a PayPal account </a>(free for basic accounts)',
+         '1. <a href="https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ" target="_blank">Create a PayPal account </a>(free for basic accounts)',
          "wp-ultra-simple-paypal-shopping-cart"
      ), wpussc_admin_allowed_html()); ?>
 				</h3>
+				<p class="description">
+					<?php esc_html_e(
+         "Referral link: the author of this plugin may receive a commission from PayPal if you create your account through this link. You can also sign up directly on paypal.com.",
+         "wp-ultra-simple-paypal-shopping-cart"
+     ); ?>
+				</p>
 
 				<!-- Step 2: Shortcode Examples and Usage -->
 				<h3>

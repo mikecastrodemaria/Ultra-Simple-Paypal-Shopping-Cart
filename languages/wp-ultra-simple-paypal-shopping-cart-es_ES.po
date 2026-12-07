@@ -69,12 +69,16 @@ msgstr "%d artículo%s en su carrito"
 
 #: wpussc-option.php:792
 msgid ""
-"1. <a href=\"https://www.paypal.com/\" "
+"1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" "
 "target=\"_blank\">Create a PayPal account </a>(free for basic accounts)"
 msgstr ""
-"1. <a href=\"https://www.paypal.com/\" "
+"1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" "
 "target=\"_blank\">Crear una cuenta de PayPal </a>(gratis para cuentas "
 "básicas)"
+
+#: wpussc-option.php
+msgid "Referral link: the author of this plugin may receive a commission from PayPal if you create your account through this link. You can also sign up directly on paypal.com."
+msgstr "Enlace de recomendación: el autor de este plugin puede recibir una comisión de PayPal si crea su cuenta a través de este enlace. También puede registrarse directamente en paypal.com."
 
 #: wpussc-option.php:798
 msgid ""

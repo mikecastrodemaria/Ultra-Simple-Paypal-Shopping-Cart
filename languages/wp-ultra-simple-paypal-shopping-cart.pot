@@ -207,7 +207,11 @@ msgid "WPUSPSC Support Forum"
 msgstr ""
 
 #: wpussc-option.php:792
-msgid "1. <a href=\"https://www.paypal.com/\" target=\"_blank\">Create a PayPal account </a>(free for basic accounts)"
+msgid "1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" target=\"_blank\">Create a PayPal account </a>(free for basic accounts)"
+msgstr ""
+
+#: wpussc-option.php
+msgid "Referral link: the author of this plugin may receive a commission from PayPal if you create your account through this link. You can also sign up directly on paypal.com."
 msgstr ""
 
 #: wpussc-option.php:798

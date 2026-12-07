@@ -2,7 +2,7 @@ Ultra Simple PayPal Shopping Cart
 Mike Castro Demaria & Ultra Prod Team
 = V6.1.2 =
 * Enhancement : the PayPal partner referral and attribution fields ("mrb" and "bn") are no longer sent with the orders
-* Enhancement : the "Create a PayPal account" link of the settings page is a plain link to paypal.com (no referral code)
+* Enhancement : the "Create a PayPal account" link of the settings page is now clearly labelled as a referral link
 * Enhancement : the links to Amazon and the album covers are removed from the settings page
 * Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
 
