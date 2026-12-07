@@ -38,7 +38,7 @@ LINE_RULES = [
     ("Generic.PHP.BacktickOperator", "ERROR", r"=\s*`[^`]+`\s*;", "Backtick shell execution."),
     ("Generic.PHP.DiscourageGoto", "ERROR", r"^\s*goto\s+\w+\s*;", "goto is not allowed."),
     ("PluginCheck.CodeAnalysis.Heredoc", "ERROR", r"<<<\s*['\"]?\w+['\"]?\s*$", "Heredoc / nowdoc is not allowed."),
-    ("Generic.PHP.DisallowShortOpenTag", "ERROR", r"<\?(?!php|xml|=)", "PHP short open tag."),
+    ("Generic.PHP.DisallowShortOpenTag", "ERROR", r"<\?(?=\s|$)", "PHP short open tag."),
     ("WordPress.DB.RestrictedFunctions", "ERROR", r"(?<![\w>:$])(mysqli?_\w+)\s*\(|new\s+(mysqli|PDO)\b",
      "Direct database driver call. Use $wpdb."),
     ("WordPress.WP.AlternativeFunctions", "ERROR",
@@ -110,17 +110,69 @@ def strip_comment(line):
     return line
 
 
+def read_statement(lines, start, first, limit=600):
+    """Return the echo expression with string literals blanked, read up to the terminating `;` or `?>`.
+
+    Quotes are tracked across lines, so a `;` or a `$` inside a long literal (inline JS, HTML) is ignored.
+    """
+    out, quote, n = [], None, 0
+    text = first
+    row = start
+    while True:
+        i = 0
+        while i < len(text):
+            ch = text[i]
+            if quote:
+                if ch == "\\":
+                    i += 2
+                    continue
+                if ch == quote:
+                    quote = None
+                    out.append("''")
+                elif quote == '"' and ch == "$" and text[i + 1:i + 2].isalpha():
+                    out.append(" $interpolated ")  # variable interpolated in a double quoted string
+                i += 1
+                continue
+            if ch in "'\"":
+                quote = ch
+            elif ch == ";" or text.startswith("?>", i):
+                return "".join(out)
+            else:
+                out.append(ch)
+            i += 1
+        out.append(" ")
+        n += 1
+        if row >= len(lines) or n > limit:
+            return "".join(out)
+        text = lines[row]
+        row += 1
+
+
+ESCAPER_CALL = re.compile(r"\b(?:%s)\s*\($" % ESCAPERS)
+
+
 def unescaped_echo(expr):
-    """Return a short reason if an echo expression contains something not visibly escaped."""
-    expr = re.sub(r"(['\"])(?:\\.|(?!\1).)*\1", "''", expr)  # drop string literals
-    depth_safe = expr
-    # Remove calls to escaping functions with their (balanced, single level) arguments.
-    prev = None
-    pattern = re.compile(r"\b(?:%s)\s*\((?:[^()]|\([^()]*\))*\)" % ESCAPERS)
-    while prev != depth_safe:
-        prev = depth_safe
-        depth_safe = pattern.sub("''", depth_safe)
-    m = re.search(r"\$\w+|\b(?!echo\b|print\b|isset\b|empty\b|array\b)[a-zA-Z_]\w*\s*\(", depth_safe)
+    """Return a short reason if an echo expression (literals already blanked) is not visibly escaped."""
+    # Drop every call to an escaping function together with its balanced arguments.
+    out, i = [], 0
+    while i < len(expr):
+        if expr[i] == "(" and ESCAPER_CALL.search(expr[:i + 1]):
+            depth, j = 0, i
+            while j < len(expr):
+                depth += expr[j] == "("
+                depth -= expr[j] == ")"
+                if depth == 0:
+                    break
+                j += 1
+            name = ESCAPER_CALL.search(expr[:i + 1])
+            del out[len(out) - (i - name.start()):]
+            out.append("''")
+            i = j + 1
+            continue
+        out.append(expr[i])
+        i += 1
+    rest = "".join(out)
+    m = re.search(r"\$\w+|\b(?!echo\b|print\b|isset\b|empty\b|array\b)[a-zA-Z_]\w*\s*\(", rest)
     return m.group(0).strip() if m else None
 
 
@@ -151,6 +203,7 @@ def scan_php(path, rel, add):
 
     file_has_nonce = bool(NONCE.search(text))
     nonce_reported = False
+    skip_until = 0
     in_block_comment = False
     for i, raw in enumerate(lines, 1):
         if in_block_comment:
@@ -183,15 +236,10 @@ def scan_php(path, rel, add):
                     "File reads $_%s and contains no nonce verification." % kind)
 
         m = ECHO.search(line)
-        if m:
+        # "&lt;?php echo" is documentation shown as text, not PHP.
+        if m and "&lt;?" not in line and i > skip_until:
             expr = m.group(1) if m.group(1) is not None else m.group(2)
-            # Multi line statements: join up to the terminating semicolon.
-            j = i
-            while ";" not in expr and "?>" not in expr and j < len(lines) and j - i < 12:
-                expr += " " + lines[j].strip()
-                j += 1
-            expr = re.split(r";|\?>", expr)[0]
-            reason = unescaped_echo(expr)
+            reason = unescaped_echo(read_statement(lines, i, expr))
             if reason:
                 add("WordPress.Security.EscapeOutput.OutputNotEscaped", "ERROR", rel, i,
                     "Output not escaped at echo (%s)." % reason[:40])
