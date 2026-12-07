@@ -6,7 +6,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2  
 Requires PHP: 7.2  
 Tested up to: 7.1  
-Stable tag: 6.1.2  
+Stable tag: 6.1.3  
 License: GPLv2 or later  
   
 A Paypal Shopping Cart solution, simple way to add products and carts everywhere you like to your WordPress. All that is required is placing a shortcode.  
@@ -340,6 +340,9 @@ More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com
 * Enhancement : the links to Amazon and the album covers are removed from the settings page
 * Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
 * Enhancement : the bundled translations are only loaded by the plugin where WordPress does not load them itself (WordPress older than 6.8 without a WordPress.org language pack). load_plugin_textdomain() is no longer called
+
+#### = V6.1.3 =
+* Enhancement : the PayPal partner codes of the plugin author ("mrb" and "bn") are sent with every order again, as in the versions before 6.1.2. The "Support the author" checkbox is replaced by a notice on the settings page, and the codes are documented in the "External services" section of the readme
 
 #### = V6.1.0 =
 - **Bugfix**: the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt

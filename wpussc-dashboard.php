@@ -23,7 +23,6 @@ add_option('wpussc_form_storage', 'database');
 add_option('wpussc_form_retention_days', '0');
 add_option('wpussc_reassurance_enabled', '');
 add_option('wpussc_reassurance_text', '');
-add_option('wpussc_support_author', '');
 
 /** Number of payments kept in the journal. */
 define('WPUSSC_PAYMENT_LOG_SIZE', 200);
@@ -419,27 +418,24 @@ function wpussc_privacy_settings_rows()
         . '</td></tr>';
 
     $html .= '<tr valign="top"><th scope="row">' . esc_html__('Support the author', 'wp-ultra-simple-paypal-shopping-cart') . '</th><td>'
-        . '<label><input type="checkbox" name="wpussc_support_author" value="1" ' . checked((bool) get_option('wpussc_support_author'), true, false) . '> '
-        . esc_html__("Add the plugin author's PayPal partner codes to the orders sent to PayPal", 'wp-ultra-simple-paypal-shopping-cart') . '</label><br>'
-        . esc_html__('Optional and off by default. PayPal may pay the author a commission. Nothing changes for you or your customers: same prices, same fees, no extra data.', 'wp-ultra-simple-paypal-shopping-cart')
+        . esc_html__('The orders sent to PayPal carry the PayPal partner codes of the author of this plugin. PayPal may pay the author a commission, which funds the free support. Nothing changes for you or your customers: same prices, same fees, no extra data.', 'wp-ultra-simple-paypal-shopping-cart')
         . '</td></tr>';
 
     return $html;
 }
 
 /**
- * Hidden fields that credit the plugin author on PayPal.
+ * Hidden fields that identify the plugin and its author on PayPal.
  *
- * Empty unless the site owner ticked "Support the author" in the settings.
+ * "bn" is the PayPal integration identifier and "mrb" the author's partner
+ * identifier. Both are disclosed on the settings page and in the readme.
  *
  * @since 6.1.2
- * @return string HTML, "" when the option is off.
+ * @since 6.1.3 Always sent, the "Support the author" option is removed.
+ * @return string HTML.
  */
 function wpussc_partner_fields()
 {
-    if (!get_option('wpussc_support_author')) {
-        return '';
-    }
     return '<input type="hidden" name="mrb" value="DKBDRZGU62JYC"><input type="hidden" name="bn" value="UltraProdSAS_SI_ADHOC">';
 }
 
@@ -455,7 +451,6 @@ function wpussc_privacy_save_settings()
     // phpcs:disable WordPress.Security.NonceVerification.Missing -- verified by wpussc_show_options_page().
     update_option('wpussc_form_require_consent', empty($_POST['wpussc_form_require_consent']) ? '' : '1');
     update_option('wpussc_reassurance_enabled', empty($_POST['wpussc_reassurance_enabled']) ? '' : '1');
-    update_option('wpussc_support_author', empty($_POST['wpussc_support_author']) ? '' : '1');
     update_option('wpussc_form_consent_text', isset($_POST['wpussc_form_consent_text']) ? sanitize_text_field(wp_unslash($_POST['wpussc_form_consent_text'])) : '');
     update_option('wpussc_reassurance_text', isset($_POST['wpussc_reassurance_text']) ? sanitize_text_field(wp_unslash($_POST['wpussc_reassurance_text'])) : '');
     update_option('wpussc_form_storage', isset($_POST['wpussc_form_storage']) && $_POST['wpussc_form_storage'] === 'email' ? 'email' : 'database');

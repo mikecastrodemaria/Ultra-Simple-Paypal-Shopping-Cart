@@ -1754,9 +1754,5 @@ msgid "Support the author"
 msgstr "Den Autor unterstützen"
 
 #: wpussc-dashboard.php
-msgid "Add the plugin author's PayPal partner codes to the orders sent to PayPal"
-msgstr "Die PayPal-Partnercodes des Plugin-Autors zu den an PayPal gesendeten Bestellungen hinzufügen"
-
-#: wpussc-dashboard.php
-msgid "Optional and off by default. PayPal may pay the author a commission. Nothing changes for you or your customers: same prices, same fees, no extra data."
-msgstr "Optional und standardmäßig deaktiviert. PayPal kann dem Autor eine Provision zahlen. Für Sie und Ihre Kunden ändert sich nichts: gleiche Preise, gleiche Gebühren, keine zusätzlichen Daten."
+msgid "The orders sent to PayPal carry the PayPal partner codes of the author of this plugin. PayPal may pay the author a commission, which funds the free support. Nothing changes for you or your customers: same prices, same fees, no extra data."
+msgstr "Die an PayPal gesendeten Bestellungen enthalten die PayPal-Partnercodes des Autors dieses Plugins. PayPal kann dem Autor eine Provision zahlen, die den kostenlosen Support finanziert. Für Sie und Ihre Kunden ändert sich nichts: gleiche Preise, gleiche Gebühren, keine zusätzlichen Daten."

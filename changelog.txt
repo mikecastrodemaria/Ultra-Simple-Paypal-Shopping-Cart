@@ -1,5 +1,8 @@
 Ultra Simple PayPal Shopping Cart
 Mike Castro Demaria & Ultra Prod Team
+= V6.1.3 =
+* Enhancement : the PayPal partner codes of the plugin author ("mrb" and "bn") are sent with every order again, as in the versions before 6.1.2. The "Support the author" checkbox is replaced by a notice on the settings page, and the codes are documented in the "External services" section of the readme
+
 = V6.1.2 =
 * Enhancement : the PayPal partner codes of the plugin author ("mrb" and "bn") are no longer sent with the orders by default. A new "Support the author" setting, off by default, lets you add them
 * Enhancement : the "Create a PayPal account" link of the settings page is now clearly labelled as a referral link

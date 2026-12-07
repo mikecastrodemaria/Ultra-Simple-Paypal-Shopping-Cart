@@ -5,7 +5,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.1.2
+Stable tag: 6.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -344,6 +344,9 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
 * Enhancement : the bundled translations are only loaded by the plugin where WordPress does not load them itself (WordPress older than 6.8 without a WordPress.org language pack). load_plugin_textdomain() is no longer called
 
+= V6.1.3 =
+* Enhancement : the PayPal partner codes of the plugin author ("mrb" and "bn") are sent with every order again, as in the versions before 6.1.2. The "Support the author" checkbox is replaced by a notice on the settings page, and the codes are documented in the "External services" section of the readme
+
 = V6.1.0 =
 * Bugfix : the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt
 * New : product wizard (Settings > Ultra simple Cart: add a product): four steps to enter your PayPal account, describe a product, add optional drop-down lists (with or without a price per choice) and create the product page and the cart page
@@ -366,11 +369,14 @@ This plugin sends your customers to PayPal to pay, and talks to PayPal to confir
 
 The "Create a PayPal account" link of the settings page is a referral link: the author of the plugin may receive a commission from PayPal when a site owner opens an account through it. It is labelled as such on the settings page.
 
-No partner code is added to the orders of your customers unless you tick "Support the author" in the settings (off by default). When it is on, two extra fields (the author's PayPal partner codes, "mrb" and "bn") are sent to PayPal with each order, and PayPal may pay the author a commission. This changes nothing for you or your customers.
+Each order sent to PayPal carries two fields that identify this plugin and its author to PayPal: "bn" (the PayPal identifier of the integration) and "mrb" (the author's PayPal partner identifier). PayPal may pay the author a commission, which funds the free support. These fields contain no data about you or your customers and change nothing to prices or fees. This is also stated on the settings page.
 
 PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.com/legalhub/useragreement-full), [privacy policy](https://www.paypal.com/legalhub/privacy-full).
 
 == Upgrade Notice ==
+
+= 6.1.3 =
+The plugin author's PayPal partner codes are sent with the orders again, and this is now documented in the settings and the readme. No change to payments.
 
 = 6.1.2 =
 Clean-up release: the author's PayPal partner codes are only sent with the orders if you turn on "Support the author", and a third-party library is removed. No change to payments.
