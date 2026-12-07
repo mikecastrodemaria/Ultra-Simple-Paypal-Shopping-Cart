@@ -84,3 +84,13 @@ check(
 );
 $t['options']['wpussc_form_require_consent'] = '';
 check(strpos(wpussc_render_checkout_form('https://shop.test/cart/'), 'wpussc_consent') === false, 'the consent box can be turned off');
+
+// "Support the author": partner codes are opt-in.
+check(wpussc_partner_fields() === '', 'no partner code is sent to PayPal by default');
+$_POST = array('wpussc_support_author' => '1');
+wpussc_privacy_save_settings();
+$fields = wpussc_partner_fields();
+check(strpos($fields, 'name="mrb"') !== false && strpos($fields, 'name="bn"') !== false, 'the partner codes are sent once "Support the author" is ticked');
+$_POST = array();
+wpussc_privacy_save_settings();
+check(wpussc_partner_fields() === '', 'unticking the box removes the partner codes');

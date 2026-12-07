@@ -338,7 +338,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the settings screens no longer load the Poppins font from Google Fonts, they use the WordPress admin system fonts (no request to a third party)
 
 = V6.1.2 =
-* Enhancement : the PayPal partner referral and attribution fields ("mrb" and "bn") are no longer sent with the orders
+* Enhancement : the PayPal partner codes of the plugin author ("mrb" and "bn") are no longer sent with the orders by default. A new "Support the author" setting, off by default, lets you add them
 * Enhancement : the "Create a PayPal account" link of the settings page is now clearly labelled as a referral link
 * Enhancement : the links to Amazon and the album covers are removed from the settings page
 * Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
@@ -363,14 +363,16 @@ This plugin sends your customers to PayPal to pay, and talks to PayPal to confir
 * When a customer clicks the checkout button, the browser submits the cart content (item names, quantities, prices, shipping, currency, your PayPal e-mail and an order reference) to PayPal (https://www.paypal.com, or https://www.sandbox.paypal.com in test mode).
 * After a payment, PayPal notifies your site. The plugin sends this notification back to PayPal (https://ipnpb.paypal.com, or https://ipnpb.sandbox.paypal.com in test mode) to confirm it is genuine. The "Test the connection to PayPal" button of the settings page calls the same address, with an empty message.
 
-The "Create a PayPal account" link of the settings page is a referral link: the author of the plugin may receive a commission from PayPal when a site owner opens an account through it. It is labelled as such on the settings page. No referral or partner code is added to the orders of your customers.
+The "Create a PayPal account" link of the settings page is a referral link: the author of the plugin may receive a commission from PayPal when a site owner opens an account through it. It is labelled as such on the settings page.
+
+No partner code is added to the orders of your customers unless you tick "Support the author" in the settings (off by default). When it is on, two extra fields (the author's PayPal partner codes, "mrb" and "bn") are sent to PayPal with each order, and PayPal may pay the author a commission. This changes nothing for you or your customers.
 
 PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.com/legalhub/useragreement-full), [privacy policy](https://www.paypal.com/legalhub/privacy-full).
 
 == Upgrade Notice ==
 
 = 6.1.2 =
-Clean-up release: no referral code is sent to PayPal with the orders any more, and a third-party library is removed. No change to payments.
+Clean-up release: the author's PayPal partner codes are only sent with the orders if you turn on "Support the author", and a third-party library is removed. No change to payments.
 
 = 6.1.1 =
 The cart session is now only started on the front end, which removes the Site Health warnings about PHP sessions. No change to payments.

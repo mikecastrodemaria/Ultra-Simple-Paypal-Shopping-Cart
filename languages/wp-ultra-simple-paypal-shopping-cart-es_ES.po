@@ -1731,3 +1731,15 @@ msgstr "Empezar de nuevo"
 
 msgid "A few questions, and your product page is created with its \"Add to cart\" button."
 msgstr "Unas pocas preguntas y tu página de producto queda creada con su botón «Añadir al carrito»."
+
+#: wpussc-dashboard.php
+msgid "Support the author"
+msgstr "Apoyar al autor"
+
+#: wpussc-dashboard.php
+msgid "Add the plugin author's PayPal partner codes to the orders sent to PayPal"
+msgstr "Añadir los códigos de socio de PayPal del autor del plugin a los pedidos enviados a PayPal"
+
+#: wpussc-dashboard.php
+msgid "Optional and off by default. PayPal may pay the author a commission. Nothing changes for you or your customers: same prices, same fees, no extra data."
+msgstr "Opcional y desactivado por defecto. PayPal puede pagar una comisión al autor. Nada cambia para usted ni para sus clientes: mismos precios, mismas comisiones, ningún dato adicional."

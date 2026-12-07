@@ -30,6 +30,7 @@ delete_option('wpussc_form_storage');
 delete_option('wpussc_form_retention_days');
 delete_option('wpussc_reassurance_enabled');
 delete_option('wpussc_reassurance_text');
+delete_option('wpussc_support_author');
 wp_clear_scheduled_hook('wpussc_daily_cleanup');
 
 $wpussc_uploads = wp_get_upload_dir();

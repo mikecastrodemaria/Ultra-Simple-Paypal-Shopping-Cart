@@ -1748,3 +1748,15 @@ msgstr "Neu beginnen"
 
 msgid "A few questions, and your product page is created with its \"Add to cart\" button."
 msgstr "Ein paar Fragen, und Ihre Produktseite wird mit dem Button „In den Warenkorb“ erstellt."
+
+#: wpussc-dashboard.php
+msgid "Support the author"
+msgstr "Den Autor unterstützen"
+
+#: wpussc-dashboard.php
+msgid "Add the plugin author's PayPal partner codes to the orders sent to PayPal"
+msgstr "Die PayPal-Partnercodes des Plugin-Autors zu den an PayPal gesendeten Bestellungen hinzufügen"
+
+#: wpussc-dashboard.php
+msgid "Optional and off by default. PayPal may pay the author a commission. Nothing changes for you or your customers: same prices, same fees, no extra data."
+msgstr "Optional und standardmäßig deaktiviert. PayPal kann dem Autor eine Provision zahlen. Für Sie und Ihre Kunden ändert sich nichts: gleiche Preise, gleiche Gebühren, keine zusätzlichen Daten."
