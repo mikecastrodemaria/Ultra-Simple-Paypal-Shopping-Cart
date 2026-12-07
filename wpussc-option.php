@@ -221,10 +221,79 @@ function wpussc_is_key_defined($key)
 }
 
 /**
+ * Turns the small Markdown subset used by readme.txt into HTML.
+ *
+ * Handles headings, bullet and numbered lists, paragraphs, **bold**,
+ * `code` and [links](https://example.com). Everything is escaped first, so
+ * raw HTML found in the text is displayed, never interpreted.
+ *
+ * @since 6.1.2
+ * @param string $text Markdown text.
+ * @return string HTML.
+ */
+function wpussc_readme_to_html($text)
+{
+    $html = '';
+    $list = '';
+    $paragraph = array();
+
+    $inline = function ($line) {
+        $line = esc_html($line);
+        $line = preg_replace('/`([^`]+)`/', '<code>$1</code>', $line);
+        $line = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $line);
+        return preg_replace_callback(
+            '/\[([^\]]+)\]\((https?:\/\/[^\s)]+)(?:\s+&quot;[^)]*&quot;)?\)/',
+            function ($m) {
+                return '<a href="' . esc_url(html_entity_decode($m[2], ENT_QUOTES, 'UTF-8')) . '">' . $m[1] . '</a>';
+            },
+            $line
+        );
+    };
+    $flush = function () use (&$html, &$list, &$paragraph) {
+        if ($paragraph) {
+            $html .= '<p>' . implode('<br>', $paragraph) . "</p>\n";
+            $paragraph = array();
+        }
+        if ('' !== $list) {
+            $html .= '</' . $list . ">\n";
+            $list = '';
+        }
+    };
+
+    foreach (preg_split('/\R/', (string) $text) as $line) {
+        $line = rtrim($line);
+        if ('' === trim($line)) {
+            $flush();
+        } elseif (preg_match('/^(#{1,3}) +(.+)$/', $line, $m)) {
+            $flush();
+            $level = strlen($m[1]);
+            $html .= '<h' . $level . '>' . $inline($m[2]) . '</h' . $level . ">\n";
+        } elseif (preg_match('/^\s*(?:([*-])|\d+\.) +(.+)$/', $line, $m)) {
+            $type = '' !== $m[1] ? 'ul' : 'ol';
+            if ($list !== $type) {
+                $flush();
+                $html .= '<' . $type . ">\n";
+                $list = $type;
+            }
+            $html .= '<li>' . $inline($m[2]) . "</li>\n";
+        } else {
+            if ('' !== $list) {
+                $flush();
+            }
+            $paragraph[] = $inline($line);
+        }
+    }
+    $flush();
+
+    return $html;
+}
+
+/**
  * Returns the plugin documentation as HTML, for the "Readme" tab.
  *
  * Reads readme.txt, which is part of every release, and turns its
- * WordPress.org headings ("== Title ==") into Markdown ones before rendering.
+ * WordPress.org headings ("== Title ==") into Markdown ones before rendering
+ * it with wpussc_readme_to_html().
  *
  * @since 6.1.0
  * @return string HTML, "" when the file cannot be read.
@@ -248,10 +317,7 @@ function wpussc_get_readme_html()
     $text = preg_replace('/^== *(.+?) *==\s*$/m', '## $1', $text);
     $text = preg_replace('/^= *(.+?) *=\s*$/m', '### $1', $text);
 
-    require_once plugin_dir_path(__FILE__) . 'Parsedown.php';
-    $parsedown = new Parsedown();
-    $parsedown->setSafeMode(true);
-    return $parsedown->text($text);
+    return wpussc_readme_to_html($text);
 }
 
 /**
@@ -942,7 +1008,7 @@ function wpussc_show_options_page()
 				<!-- Step 1: PayPal Account Setup -->
 				<h3>
 					<?php echo wp_kses(__(
-         '1. <a href="https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ" target="_blank">Create a PayPal account </a>(free for basic accounts)',
+         '1. <a href="https://www.paypal.com/" target="_blank">Create a PayPal account </a>(free for basic accounts)',
          "wp-ultra-simple-paypal-shopping-cart"
      ), wpussc_admin_allowed_html()); ?>
 				</h3>
@@ -1324,31 +1390,6 @@ function wpussc_show_options_page()
 </p>
 </div>
 
-<!-- Alternative Support: Music Purchases -->
-<p>' .
-      __(
-          "Or if you like down-tempo / ambiant / electronic music, you can buy a few tracks from one of my CD on Amazon.",
-          "wp-ultra-simple-paypal-shopping-cart"
-      ) .
-      '</p>
-<p>
-<ul>
-	<li><a href="http://www.amazon.com/s/ref=ntt_srch_drd_B001L5OJSM?ie=UTF8&search-type=ss&index=digital-music&field-keywords=Mike%20Castro%20de%20Maria" target="_blank">Amazon US</a><li>
-	<li><a href="http://www.amazon.co.uk/s/ref=ntt_srch_drd_B001L5OJSM?ie=UTF8&search-type=ss&index=digital-music&field-keywords=Mike%20Castro%20de%20Maria" target="_blank">Amazon UK</a><li>
-	<li><a href="http://www.amazon.de/s/ref=ntt_srch_drd_B001L5OJSM?ie=UTF8&search-type=ss&index=digital-music&field-keywords=Mike%20Castro%20de%20Maria" target="_blank">Amazon DE</a><li>
-	<li><a href="http://www.amazon.fr/s/ref=ntt_srch_drd_B001L5OJSM?ie=UTF8&search-type=ss&index=digital-music&field-keywords=Mike%20Castro%20de%20Maria" target="_blank">Amazon FR</a><li>
-</ul>
-<!-- Album Cover Images -->
-<img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
-      '41dK4t7R6OL._SL500_SS110_.jpg"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
-      '41RTkTKGzRL._SL500_SS110_.jpg"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
-      '51oggSX6F0L._SL500_SS110_.jpg"><img src="' .
-      WUSPSC_PLUGIN_IMAGES_URL .
-      '51xQJmJpwuL._SL500_SS110_.jpg">
-</p>
 <p>' .
       __(
           "Thanks a lot for your support !!!",

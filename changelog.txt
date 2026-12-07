@@ -1,5 +1,11 @@
 Ultra Simple PayPal Shopping Cart
 Mike Castro Demaria & Ultra Prod Team
+= V6.1.2 =
+* Enhancement : the PayPal partner referral field ("mrb") is no longer sent with the orders
+* Enhancement : the "Create a PayPal account" link of the settings page is a plain link to paypal.com (no referral code)
+* Enhancement : the links to Amazon and the album covers are removed from the settings page
+* Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
+
 = V6.1.1 =
 * Enhancement : the PHP session that stores the cart is no longer started in the admin, AJAX, cron, REST API, XML-RPC and WP-CLI requests. It is only started on the front end when the visitor already has a cart session or sends a form, and it is released at the end of each request. This removes the Site Health warnings ("active PHP session", loopback request) and keeps plain pages cacheable
 * Enhancement : no cart session is started when PayPal sends its payment notification (IPN)

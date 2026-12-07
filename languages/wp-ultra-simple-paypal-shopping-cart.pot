@@ -207,7 +207,7 @@ msgid "WPUSPSC Support Forum"
 msgstr ""
 
 #: wpussc-option.php:792
-msgid "1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" target=\"_blank\">Create a PayPal account </a>(free for basic accounts)"
+msgid "1. <a href=\"https://www.paypal.com/\" target=\"_blank\">Create a PayPal account </a>(free for basic accounts)"
 msgstr ""
 
 #: wpussc-option.php:798

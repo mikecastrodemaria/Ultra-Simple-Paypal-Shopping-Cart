@@ -3,7 +3,7 @@
  * Plugin Name: Ultra Simple PayPal Shopping Cart
  * Plugin URI: https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/
  * Description: Add a shopping cart and "Add to cart" buttons to any post or page with a shortcode, a block or an Elementor widget, and let your customers pay with PayPal. Price, shipping and custom variations, discount codes, VAT, sandbox mode.
- * Version: 6.1.1
+ * Version: 6.1.2
  * Requires at least: 6.2
  * Requires PHP: 7.2
  * Author: Ultra Prod SAS
@@ -185,7 +185,7 @@ add_filter("plugin_action_links_" . plugin_basename(__FILE__), "wuspsc_settings_
 
 // Plugin version constant - used for cache busting and compatibility checks
 if (!defined("WUSPSC_VERSION")) {
-    define("WUSPSC_VERSION", "6.1.1");
+    define("WUSPSC_VERSION", "6.1.2");
 }
 
 // Base URL for the plugin directory - used for including assets
@@ -1289,7 +1289,7 @@ function wpussc_print_shopping_cart($step = "paypal", $type = "page")
                       esc_attr($email) .
                       '"><input type="hidden" name="currency_code" value="' .
                       esc_attr($paypal_currency) .
-                      '"><input type="hidden" name="cmd" value="_cart"><input type="hidden" name="upload" value="1"><input type="hidden" name="rm" value="2"><input type="hidden" name="mrb" value="DKBDRZGU62JYC"><input type="hidden" name="bn" value="UltraProdSAS_SI_ADHOC">';
+                      '"><input type="hidden" name="cmd" value="_cart"><input type="hidden" name="upload" value="1"><input type="hidden" name="rm" value="2"><input type="hidden" name="bn" value="UltraProdSAS_SI_ADHOC">';
 
                   if (!empty($vat)) {
                       $output .=

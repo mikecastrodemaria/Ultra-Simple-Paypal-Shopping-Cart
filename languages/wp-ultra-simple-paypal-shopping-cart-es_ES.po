@@ -69,10 +69,10 @@ msgstr "%d artículo%s en su carrito"
 
 #: wpussc-option.php:792
 msgid ""
-"1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" "
+"1. <a href=\"https://www.paypal.com/\" "
 "target=\"_blank\">Create a PayPal account </a>(free for basic accounts)"
 msgstr ""
-"1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" "
+"1. <a href=\"https://www.paypal.com/\" "
 "target=\"_blank\">Crear una cuenta de PayPal </a>(gratis para cuentas "
 "básicas)"
 

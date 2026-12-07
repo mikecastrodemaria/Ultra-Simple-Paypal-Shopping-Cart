@@ -73,10 +73,10 @@ msgstr "%d Artikel in Ihrem Warenkorb"
 
 #: wpussc-option.php:792
 msgid ""
-"1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" "
+"1. <a href=\"https://www.paypal.com/\" "
 "target=\"_blank\">Create a PayPal account </a>(free for basic accounts)"
 msgstr ""
-"1. <a href=\"https://www.paypal.com/fr/mrb/pal=CH4PZVAK2GJAJ\" "
+"1. <a href=\"https://www.paypal.com/\" "
 "target=\"_blank\">Erstellen Sie ein PayPal-Konto </a>(kostenlos für Basis-"
 "Konten)"
 

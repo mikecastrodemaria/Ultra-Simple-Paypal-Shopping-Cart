@@ -5,7 +5,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 6.1.1
+Stable tag: 6.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -337,6 +337,12 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * New : "wpussc_needs_session" filter to decide whether the cart session is started for a request
 * Enhancement : the settings screens no longer load the Poppins font from Google Fonts, they use the WordPress admin system fonts (no request to a third party)
 
+= V6.1.2 =
+* Enhancement : the PayPal partner referral field ("mrb") is no longer sent with the orders
+* Enhancement : the "Create a PayPal account" link of the settings page is a plain link to paypal.com (no referral code)
+* Enhancement : the links to Amazon and the album covers are removed from the settings page
+* Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
+
 = V6.1.0 =
 * Bugfix : the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt
 * New : product wizard (Settings > Ultra simple Cart: add a product): four steps to enter your PayPal account, describe a product, add optional drop-down lists (with or without a price per choice) and create the product page and the cart page
@@ -360,6 +366,9 @@ This plugin sends your customers to PayPal to pay, and talks to PayPal to confir
 PayPal is provided by PayPal Holdings, Inc.: [terms of use](https://www.paypal.com/legalhub/useragreement-full), [privacy policy](https://www.paypal.com/legalhub/privacy-full).
 
 == Upgrade Notice ==
+
+= 6.1.2 =
+Clean-up release: no referral code is sent to PayPal any more, and a third-party library is removed. No change to payments.
 
 = 6.1.1 =
 The cart session is now only started on the front end, which removes the Site Health warnings about PHP sessions. No change to payments.
