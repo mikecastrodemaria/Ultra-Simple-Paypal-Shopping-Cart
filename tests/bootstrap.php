@@ -51,7 +51,7 @@ function check($condition, $label)
 function load_function($file, $name)
 {
     $source = file_get_contents(WPUSSC_ROOT . '/' . $file);
-    if (!preg_match('/^function ' . preg_quote($name, '/') . '\(.*?^}$/ms', $source, $match)) {
+    if (!preg_match('/^function ' . preg_quote($name, '/') . '\(.*?^}\r?$/ms', $source, $match)) {
         throw new RuntimeException("Function $name not found in $file");
     }
     eval(str_replace('__FILE__', var_export(WPUSSC_ROOT . '/' . $file, true), $match[0]));
