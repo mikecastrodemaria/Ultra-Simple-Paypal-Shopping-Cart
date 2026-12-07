@@ -5,6 +5,7 @@ Mike Castro Demaria & Ultra Prod Team
 * Enhancement : the "Create a PayPal account" link of the settings page is now clearly labelled as a referral link
 * Enhancement : the links to Amazon and the album covers are removed from the settings page
 * Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
+* Enhancement : the bundled translations are only loaded by the plugin where WordPress does not load them itself (WordPress older than 6.8 without a WordPress.org language pack). load_plugin_textdomain() is no longer called
 
 = V6.1.1 =
 * Enhancement : the PHP session that stores the cart is no longer started in the admin, AJAX, cron, REST API, XML-RPC and WP-CLI requests. It is only started on the front end when the visitor already has a cart session or sends a form, and it is released at the end of each request. This removes the Site Health warnings ("active PHP session", loopback request) and keeps plain pages cacheable

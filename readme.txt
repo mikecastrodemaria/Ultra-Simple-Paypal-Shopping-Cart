@@ -342,6 +342,7 @@ Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 * Enhancement : the "Create a PayPal account" link of the settings page is now clearly labelled as a referral link
 * Enhancement : the links to Amazon and the album covers are removed from the settings page
 * Enhancement : the "Readme" tab uses a small built-in converter, the bundled Parsedown library is removed
+* Enhancement : the bundled translations are only loaded by the plugin where WordPress does not load them itself (WordPress older than 6.8 without a WordPress.org language pack). load_plugin_textdomain() is no longer called
 
 = V6.1.0 =
 * Bugfix : the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt

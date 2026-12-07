@@ -26,6 +26,35 @@ if (!defined('ABSPATH')) {
  */
 
 /**
+ * Loads the translations bundled with the plugin, only where WordPress does
+ * not do it by itself.
+ *
+ * Nothing to do when WordPress.org provides a language pack for the site
+ * language (loaded automatically since WordPress 4.6), nor on WordPress 6.8+,
+ * which reads the "Domain Path" header and loads the bundled files itself.
+ * In the remaining case (WordPress 6.2 to 6.7, no language pack) the bundled
+ * file is loaded here.
+ *
+ * @since 6.1.2
+ * @return bool True when a bundled file was loaded.
+ */
+function wpussc_load_bundled_translations()
+{
+    $domain = "wp-ultra-simple-paypal-shopping-cart";
+    $locale = determine_locale();
+
+    if (version_compare($GLOBALS["wp_version"], "6.8", ">=")) {
+        return false;
+    }
+    if (file_exists(WP_LANG_DIR . "/plugins/" . $domain . "-" . $locale . ".mo")) {
+        return false;
+    }
+    $mofile = dirname(__FILE__) . "/languages/" . $domain . "-" . $locale . ".mo";
+
+    return file_exists($mofile) && load_textdomain($domain, $mofile, $locale);
+}
+
+/**
  * Loads the translations and registers the default value of every option.
  *
  * Runs on "init": translations must not be requested earlier (WordPress 6.7+).
@@ -36,12 +65,7 @@ if (!defined('ABSPATH')) {
  */
 function wpussc_register_default_options()
 {
-    // Load the translations bundled with the plugin.
-    load_plugin_textdomain(
-        "wp-ultra-simple-paypal-shopping-cart",
-        false,
-        WUSPSC_PLUGIN_DIRNAME . "/languages"
-    );
+    wpussc_load_bundled_translations();
 
     /**
      * Initialize default plugin options
