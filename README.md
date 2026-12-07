@@ -6,7 +6,7 @@ Tags: shopping cart, ecommerce, checkout, payments, block
 Requires at least: 6.2  
 Requires PHP: 7.2  
 Tested up to: 7.1  
-Stable tag: 6.1.0  
+Stable tag: 6.1.1  
 License: GPLv2 or later  
   
 A Paypal Shopping Cart solution, simple way to add products and carts everywhere you like to your WordPress. All that is required is placing a shortcode.  
@@ -328,6 +328,10 @@ More changelog can be found at the [Ultra Prod forum](https://www.ultra-prod.com
 - **Enhancement**: the plugin functions are now prefixed with wpussc_ (for example wpussc_print_cart_button_for_product), the previous names keep working as deprecated aliases
 - **Enhancement**: the settings page scripts (tabs, discount code form) are loaded from an enqueued file instead of inline script tags
 - **Enhancement**: the PayPal IPN debug log is written through the WordPress filesystem API and capped at 256 KB
+
+#### = V6.1.1 =
+- **Bugfix**: the PHP session of the cart is no longer started on the dashboard screens, the REST API, cron tasks and the PayPal notification, which removes the "A PHP session was created by a session_start() function call" warning of Site Health. The cart itself is unchanged
+- **Enhancement**: the session is closed before the site calls PayPal (payment confirmation, connection test)
 
 #### = V6.1.0 =
 - **Bugfix**: the "Readme" tab of the settings page was empty in released versions, it now shows the content of readme.txt

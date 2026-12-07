@@ -352,6 +352,7 @@ function wpussc_handle_test_paypal()
     check_admin_referer('wpussc_test_paypal');
 
     $sandbox = get_option('is_sandbox') == '1';
+    wpussc_close_session();
     $response = wp_remote_post(
         $sandbox ? 'https://ipnpb.sandbox.paypal.com/cgi-bin/webscr' : 'https://ipnpb.paypal.com/cgi-bin/webscr',
         array(

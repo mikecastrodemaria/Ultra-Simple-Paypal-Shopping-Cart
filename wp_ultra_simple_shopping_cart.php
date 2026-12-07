@@ -3,7 +3,7 @@
  * Plugin Name: Ultra Simple PayPal Shopping Cart
  * Plugin URI: https://wordpress.org/plugins/wp-ultra-simple-paypal-shopping-cart/
  * Description: Add a shopping cart and "Add to cart" buttons to any post or page with a shortcode, a block or an Elementor widget, and let your customers pay with PayPal. Price, shipping and custom variations, discount codes, VAT, sandbox mode.
- * Version: 6.1.0
+ * Version: 6.1.1
  * Requires at least: 6.2
  * Requires PHP: 7.2
  * Author: Ultra Prod SAS
@@ -38,6 +38,60 @@ if (!defined('ABSPATH')) {
 
 
 /**
+ * Tells whether the current request needs the cart session.
+ *
+ * The cart lives in the PHP session, which is only useful where a visitor
+ * can see or change the cart: the public pages, admin-ajax.php and
+ * admin-post.php (customer form). Everywhere else (dashboard screens, REST
+ * API, cron, WP-CLI, the PayPal IPN call) an open session only gets in the
+ * way: it blocks loopback requests and is reported by Site Health.
+ *
+ * @since 6.1.1
+ * @return bool
+ */
+function wpussc_session_needed()
+{
+    global $pagenow;
+
+    $needed = true;
+
+    if ((defined("WP_CLI") && WP_CLI) || wp_doing_cron() || (defined("XMLRPC_REQUEST") && XMLRPC_REQUEST)) {
+        $needed = false;
+    } elseif (isset($_GET["wpussc_ipn"]) || isset($_GET["rest_route"])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only detects the kind of request, nothing is processed.
+        $needed = false;
+    } elseif (is_admin() && !wp_doing_ajax() && "admin-post.php" !== $pagenow) {
+        $needed = false;
+    } else {
+        $uri    = isset($_SERVER["REQUEST_URI"]) ? esc_url_raw(wp_unslash($_SERVER["REQUEST_URI"])) : "";
+        $prefix = "/" . trim(rest_get_url_prefix(), "/") . "/";
+        if ("" !== $uri && false !== strpos($uri, $prefix)) {
+            $needed = false;
+        }
+    }
+
+    /**
+     * Filters whether the cart session is started for the current request.
+     *
+     * @since 6.1.1
+     * @param bool $needed True to start the session.
+     */
+    return (bool) apply_filters("wpussc_session_needed", $needed);
+}
+
+/**
+ * Closes the cart session before the site sends an HTTP request.
+ *
+ * @since 6.1.1
+ * @return void
+ */
+function wpussc_close_session()
+{
+    if (function_exists("session_status") && PHP_SESSION_ACTIVE === session_status()) {
+        session_write_close();
+    }
+}
+
+/**
  * Initializes and starts a PHP session if one is not already active
  * 
  * This function ensures that sessions are available for storing cart data.
@@ -49,6 +103,9 @@ if (!defined('ABSPATH')) {
  */
 function wuspsc_startsession()
 {
+    if (!wpussc_session_needed()) {
+        return;
+    }
     // Check if session is not already started
     if (session_id() == "" || !isset($_SESSION)) {
         // Harden the session cookie before starting the session.
@@ -111,7 +168,7 @@ add_filter("plugin_action_links_" . plugin_basename(__FILE__), "wuspsc_settings_
 
 // Plugin version constant - used for cache busting and compatibility checks
 if (!defined("WUSPSC_VERSION")) {
-    define("WUSPSC_VERSION", "6.1.0");
+    define("WUSPSC_VERSION", "6.1.1");
 }
 
 // Base URL for the plugin directory - used for including assets
@@ -359,9 +416,11 @@ function wpussc_allowed_html()
  */
 function wpussc_get_cart()
 {
-    return isset($_SESSION["ultraSimpleCart"]) && is_array($_SESSION["ultraSimpleCart"])
-        ? array_values($_SESSION["ultraSimpleCart"])
-        : [];
+    if (!isset($_SESSION["ultraSimpleCart"]) || !is_array($_SESSION["ultraSimpleCart"])) {
+        return [];
+    }
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Server side session written by the plugin itself, every value was sanitized when it was added to the cart.
+    return array_values($_SESSION["ultraSimpleCart"]);
 }
 
 /**
