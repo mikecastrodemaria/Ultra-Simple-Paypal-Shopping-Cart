@@ -7,3 +7,4 @@
 phpcs.xml
 README.md
 *.map
+tests

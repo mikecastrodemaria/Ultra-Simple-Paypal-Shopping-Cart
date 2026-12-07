@@ -1,4 +1,4 @@
-name: PHP Lint
+name: PHP Lint and tests
 
 on:
   push:
@@ -42,3 +42,25 @@ jobs:
             exit 1
           fi
           echo "All PHP files passed syntax check on PHP ${{ matrix.php }}."
+
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.0", "8.1", "8.2", "8.3"]
+
+    name: PHP ${{ matrix.php }} tests
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Run the plugin tests
+        run: php tests/run.php
